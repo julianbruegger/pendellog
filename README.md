@@ -95,7 +95,8 @@ Pinned routes give clean side-by-side comparisons; check the map that the waypoi
 `{ "places": "Erlenstrasse 1, Emmenbrücke; Sonnenplatz, Emmenbrücke", "direction": "both" }`): for a way
 TomTom doesn't suggest by itself. The places are waypoints in driving order to work (reversed for the
 way home); the route is measured on every sample. If a known route already has that shape, that one is
-pinned and renamed instead.
+pinned and renamed instead, but only if it passes every place.
+**Remove** shows next to a route that has never been measured (one added by mistake); measured routes are hidden instead.
 
 **Hide** a route TomTom suggests that you can't or won't drive (e.g. through a street you're not allowed
 to use): it is left out of all statistics, and every sample asks TomTom for one more alternative

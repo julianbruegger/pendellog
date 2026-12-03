@@ -229,3 +229,36 @@ test('hotspots: jams count where their stretch reaches the spot', async () => {
   assert.equal(jamDelayAt(spot, []), 0);
   assert.equal(jamDelayAt(spot, [{ delayS: 60 }]), null, 'recorded before jam locations were kept');
 });
+
+test('a route tracked through places takes over a known route only if that one passes them', async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'commuter-test-'));
+  const { openDb, insert, getDb } = await import('../src/db.js');
+  const { matchCarRoute, createPinnedRoute, deleteVariant, listVariants } = await import('../src/variants.js');
+  openDb(dir);
+  const ts = '2026-12-07T06:00:00.000Z';
+  const known = matchCarRoute('to_work', { points: south, streets: [{ name: 'Hauptstrasse', len: 6000 }] }, ts, 0.85);
+
+  // A 300 m spur off the known route: nearly the same shape, but the known route never gets there.
+  const off = [MID_SOUTH[0] - 0.0027, MID_SOUTH[1]];
+  const spurRoute = [...line(A, MID_SOUTH), ...line(MID_SOUTH, off, 6).slice(1), ...line(off, MID_SOUTH, 6).slice(1), ...line(MID_SOUTH, B).slice(1)];
+  assert.ok(jaccard(cellsOf(spurRoute), cellsOf(south)) >= 0.85, 'the shapes alone would match');
+  const spur = createPinnedRoute({ direction: 'to_work', name: 'via the spur', via: [off], route: { points: spurRoute, streets: [] }, ts, threshold: 0.85 });
+  assert.equal(spur.merged, false, 'the known route does not pass the point, so it is not taken over');
+  assert.equal(listVariants('to_work').find((v) => v.id === known.id).name, 'via Hauptstrasse');
+
+  const same = createPinnedRoute({ direction: 'to_work', name: 'my way', via: [MID_SOUTH], route: { points: south, streets: [] }, ts, threshold: 0.85 });
+  assert.equal(same.merged, true);
+  assert.equal(same.id, known.id);
+  assert.equal(same.name, 'my way');
+
+  // Never measured: can be removed. Measured: must be hidden instead.
+  const runId = insert('runs', { ts, local_date: '2026-12-07', local_time: '07:00', local_min: 420, weekday: 1, direction: 'to_work', trigger: 'test' });
+  insert('observations', { run_id: runId, variant_id: known.id, mode: 'car', provider: 't', source: 'pinned', rank: 0, duration_s: 900, match_score: 1 });
+  const byId = Object.fromEntries(listVariants('to_work').map((v) => [v.id, v]));
+  assert.equal(byId[spur.id].removable, true);
+  assert.equal(byId[known.id].removable, false);
+  assert.throws(() => deleteVariant(known.id), /hide it instead/);
+  deleteVariant(spur.id);
+  assert.deepEqual(listVariants('to_work').map((v) => v.id), [known.id]);
+  getDb().close();
+});

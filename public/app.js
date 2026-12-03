@@ -905,7 +905,32 @@ function actions(v) {
       },
       v.hidden ? 'Show' : 'Hide',
     ),
+    v.removable
+      ? h(
+          'button',
+          {
+            type: 'button',
+            class: 'link',
+            title: 'Not measured yet: delete this route',
+            onclick: () => removeVariant(v),
+          },
+          'Remove',
+        )
+      : null,
   );
+}
+
+async function removeVariant(v) {
+  try {
+    await api(`/api/admin/variants/${v.id}`, { method: 'DELETE' });
+    toast(`Removed ${v.name}`);
+    await loadVariants();
+    await loadStats();
+    mapKey = '';
+    renderAll();
+  } catch (e) {
+    toast(e.message);
+  }
 }
 
 function renderScorecard() {

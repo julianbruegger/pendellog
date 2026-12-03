@@ -1,7 +1,7 @@
 // Route variants: car routes clustered by shape, and public transport line combinations.
 import crypto from 'node:crypto';
 import { getDb, insert, update } from './db.js';
-import { cellsOf, distanceM, jaccard, simplify, pickVia } from './geo.js';
+import { cellsOf, distanceM, distToPolyline, jaccard, simplify, pickVia } from './geo.js';
 
 const SLOTS = 8;
 const parse = (s, fallback = null) => (s ? JSON.parse(s) : fallback);
@@ -103,16 +103,23 @@ export function matchCarRoute(direction, route, ts, threshold) {
   return { id, score: 1, created: true };
 }
 
+const PASS_M = 150; // a known route 'passes' a waypoint within this distance
+
 /**
  * A route the user asked to track through given points, measured on every sample. If a known
- * route already has that shape, it is pinned (and renamed) instead of adding a twin.
+ * route already has that shape and passes every point, it is pinned (and renamed) instead of
+ * adding a twin. (A short detour to a point can leave the shape almost unchanged, so the shape
+ * alone would wrongly take over another route.)
  */
 export function createPinnedRoute({ direction, name, via, route, ts, threshold }) {
   const db = getDb();
   if (route?.points?.length > 1) {
     const cells = cellsOf(route.points);
     let best = null;
-    for (const r of db.prepare(`SELECT id, cells FROM variants WHERE direction = ? AND mode = 'car' AND cells IS NOT NULL`).all(direction)) {
+    const rows = db.prepare(`SELECT id, cells, geometry FROM variants WHERE direction = ? AND mode = 'car' AND cells IS NOT NULL AND geometry IS NOT NULL`).all(direction);
+    for (const r of rows) {
+      const geometry = JSON.parse(r.geometry);
+      if (!via.every((p) => distToPolyline(p, geometry) <= PASS_M)) continue;
       const score = jaccard(cells, JSON.parse(r.cells));
       if (!best || score > best.score) best = { id: r.id, score };
     }
@@ -227,14 +234,29 @@ export function toApi(v) {
     firstSeen: v.first_seen,
     lastSeen: v.last_seen,
     seen: v.seen,
+    removable: v.unused === 1 && !v.key.startsWith('pin:'),
   };
 }
 
 export function listVariants(direction) {
+  const sql = `SELECT v.*, NOT EXISTS (SELECT 1 FROM observations o WHERE o.variant_id = v.id) AS unused FROM variants v`;
   const rows = direction
-    ? getDb().prepare('SELECT * FROM variants WHERE direction = ? ORDER BY id').all(direction)
-    : getDb().prepare('SELECT * FROM variants ORDER BY id').all();
+    ? getDb().prepare(`${sql} WHERE v.direction = ? ORDER BY v.id`).all(direction)
+    : getDb().prepare(`${sql} ORDER BY v.id`).all();
   return rows.map(toApi);
+}
+
+/** Delete a route that has never been measured (e.g. one added by mistake). Measured ones are hidden instead. */
+export function deleteVariant(id) {
+  const db = getDb();
+  const v = db.prepare('SELECT * FROM variants WHERE id = ?').get(id);
+  if (!v) throw new HttpError(404, 'No such route');
+  if (v.key.startsWith('pin:')) throw new HttpError(400, 'This route comes from the config file; remove it there.');
+  if (db.prepare('SELECT 1 FROM observations WHERE variant_id = ? LIMIT 1').get(id)) {
+    throw new HttpError(409, 'This route has measurements; hide it instead (the data is kept).');
+  }
+  db.prepare('DELETE FROM variants WHERE id = ?').run(id);
+  refillSlots(v.direction);
 }
 
 /** Rename, hide/unhide, pin/unpin a variant. */

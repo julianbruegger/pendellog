@@ -9,7 +9,7 @@ import { hotspotsOf } from './hotspots.js';
 import { nextSlot } from './time.js';
 import { runSample, startScheduler } from './sampler.js';
 import { computeStats, exportCsv, nowView, parseQuery, recentRuns } from './stats.js';
-import { createPinnedRoute, listVariants, setVariant, HttpError } from './variants.js';
+import { createPinnedRoute, deleteVariant, listVariants, setVariant, HttpError } from './variants.js';
 import { endpoints, geocodeCached } from './places.js';
 import { tomtomRoutes } from './providers/tomtom.js';
 import { addTrip, deleteTrip, defaultDirection, hookTrip, listTrips, setTrip } from './trips.js';
@@ -191,6 +191,7 @@ const routes = [
   ['POST', /^\/api\/admin\/routes$/, async (req) => addRoute(await readJson(req)), true],
   ['POST', /^\/api\/admin\/trips$/, async (req) => ({ id: addTrip(await readJson(req)) }), true],
   ['POST', /^\/api\/admin\/trips\/(\d+)$/, async (req, url, m) => (setTrip(Number(m[1]), await readJson(req)), { ok: true }), true],
+  ['DELETE', /^\/api\/admin\/variants\/(\d+)$/, (req, url, m) => (deleteVariant(Number(m[1])), { ok: true }), true],
   ['DELETE', /^\/api\/admin\/trips\/(\d+)$/, (req, url, m) => (deleteTrip(Number(m[1])), { ok: true }), true],
   [
     'POST',
