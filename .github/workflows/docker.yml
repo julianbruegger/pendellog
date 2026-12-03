@@ -14,7 +14,8 @@ jobs:
   image:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
+      # actions/checkout can't fetch SHA-256 repositories (this one is); a plain clone can.
+      - run: git clone --depth 1 --branch "$GITHUB_REF_NAME" "https://github.com/$GITHUB_REPOSITORY.git" .
       - uses: actions/setup-node@v5
         with:
           node-version: 24
