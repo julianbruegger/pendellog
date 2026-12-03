@@ -1,6 +1,7 @@
 // Aggregations for the dashboard. Everything is computed from raw observations on request,
 // so filters (date range, weekdays, weather, holidays, mode) can be combined freely.
 import { getDb } from './db.js';
+import { hotspotsOf, jamDelayAt, passes } from './hotspots.js';
 
 export const WEATHER_CLASSES = ['dry', 'rain', 'snow', 'fog'];
 
@@ -190,7 +191,49 @@ export function computeStats(q, cfg) {
     heatmap,
     weather,
     weatherClasses: WEATHER_CLASSES.filter((w) => opts.some((o) => o.weather_class === w)),
+    hotspots: hotspotStats(q, cfg),
   };
+}
+
+/**
+ * Per hotspot and sample: the jam delay on the worst of the visible car routes that drive through
+ * it, then typical values per departure slot. Samples whose jam locations weren't recorded
+ * (before this was added) are left out.
+ */
+function hotspotStats(q, cfg) {
+  const spots = hotspotsOf(cfg);
+  if (!spots.length || (q.mode && q.mode === 'transit')) return [];
+  const { sql, args } = whereClause({ ...q, mode: 'car' });
+  const rows = getDb()
+    .prepare(
+      `SELECT o.run_id, o.variant_id, o.extra, r.local_min, v.geometry
+         FROM observations o JOIN runs r ON r.id = o.run_id JOIN variants v ON v.id = o.variant_id
+        WHERE ${sql}`,
+    )
+    .all(...args);
+  const geom = new Map();
+  const geometryOf = (o) => {
+    if (!geom.has(o.variant_id)) geom.set(o.variant_id, o.geometry ? JSON.parse(o.geometry) : null);
+    return geom.get(o.variant_id);
+  };
+  const B = q.bucket;
+  return spots.map((spot) => {
+    const perRun = new Map();
+    for (const o of rows) {
+      if (!passes(spot, geometryOf(o))) continue;
+      const d = jamDelayAt(spot, o.extra ? JSON.parse(o.extra).traffic : []);
+      if (d == null) continue;
+      const cur = perRun.get(o.run_id);
+      if (!cur || d > cur.delayS) perRun.set(o.run_id, { delayS: d, variantId: o.variant_id, localMin: o.local_min });
+    }
+    const list = [...perRun.values()];
+    const jammed = (l) => Math.round((100 * l.filter((x) => x.delayS >= 60).length) / Math.max(1, l.length));
+    const slots = [...groupBy(list, (x) => Math.floor(x.localMin / B) * B)]
+      .map(([b, l]) => ({ b, ...summary(l.map((x) => x.delayS / 60)), jamShare: jammed(l) }))
+      .sort((a, b) => a.b - b.b);
+    const worst = slots.filter((s) => s.n >= 2).sort((a, b) => b.median - a.median || b.jamShare - a.jamShare)[0] || null;
+    return { ...spot, samples: list.length, jamShare: jammed(list), slots, worst };
+  });
 }
 
 /** The most recent run of a direction with every option, compared with what is usual at that time. */
@@ -248,7 +291,25 @@ export function nowView(direction, cfg) {
       });
     }
   }
+  const geometryOf = db.prepare('SELECT geometry FROM variants WHERE id = ?');
+  const hotspots = hotspotsOf(cfg)
+    .map((spot) => {
+      let worst = null;
+      let through = 0;
+      for (const o of obs) {
+        if (o.mode !== 'car') continue;
+        const g = geometryOf.get(o.variant_id)?.geometry;
+        if (!passes(spot, g ? JSON.parse(g) : null)) continue;
+        through++;
+        const d = jamDelayAt(spot, o.extra ? JSON.parse(o.extra).traffic : []);
+        if (d != null && (!worst || d > worst.delayS)) worst = { delayS: d, variantId: o.variant_id };
+      }
+      if (!through) return null;
+      return { name: spot.name, routes: through, known: !!worst, delayMin: worst ? r1(worst.delayS / 60) : null, variantId: worst?.variantId ?? null };
+    })
+    .filter(Boolean);
   return {
+    hotspots,
     run: {
       id: run.id,
       ts: run.ts,

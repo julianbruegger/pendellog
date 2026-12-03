@@ -56,7 +56,7 @@ test('TomTom response is parsed into durations, geometry and street lengths', ()
           liveTrafficIncidentsTravelTimeInSeconds: 1080,
         },
         legs: [{ points: south.map(([latitude, longitude]) => ({ latitude, longitude })) }],
-        sections: [{ sectionType: 'TRAFFIC', simpleCategory: 'JAM', delayInSeconds: 120, magnitudeOfDelay: 2 }],
+        sections: [{ sectionType: 'TRAFFIC', simpleCategory: 'JAM', delayInSeconds: 120, magnitudeOfDelay: 2, startPointIndex: 30, endPointIndex: 40, effectiveSpeedInKmh: 12 }],
         guidance: {
           instructions: [
             { routeOffsetInMeters: 0, street: 'Bahnhofstrasse' },
@@ -76,6 +76,11 @@ test('TomTom response is parsed into durations, geometry and street lengths', ()
   assert.deepEqual(r.streets[0], { name: 'Luzernstrasse', len: 6600 });
   assert.deepEqual(r.streets[1], { name: '2', len: 3000 });
   assert.equal(r.traffic[0].category, 'JAM');
+  // where the jam is: its own stretch of the route
+  assert.equal(r.traffic[0].speedKmh, 12);
+  assert.deepEqual(r.traffic[0].points[0], south[30].map((n) => +n.toFixed(5)));
+  assert.deepEqual(r.traffic[0].points.at(-1), south[40].map((n) => +n.toFixed(5)));
+  assert.ok(r.traffic[0].lengthM > 0);
   assert.throws(() => parseTomTom({ routes: [] }), /no routes/);
 });
 
@@ -208,4 +213,19 @@ test('car trips use the work parking spot when one is set', async () => {
   assert.deepEqual(endpoints({ home, work, workParking: parking }, 'to_work'), [[47.17, 8.11], [47.052, 8.307]]);
   assert.deepEqual(endpoints({ home, work, workParking: parking }, 'to_home'), [[47.052, 8.307], [47.17, 8.11]]);
   assert.deepEqual(endpoints({ home, work, workParking: null }, 'to_work'), [[47.17, 8.11], [47.05, 8.31]]);
+});
+
+test('hotspots: jams count where their stretch reaches the spot', async () => {
+  const { hotspotsOf, passes, jamDelayAt } = await import('../src/hotspots.js');
+  const [spot] = hotspotsOf({ car: { hotspots: [{ name: 'Junction', lat: 47.1, lon: 8.1 }, { name: 'broken' }] } });
+  assert.equal(spot.radiusM, 250);
+  const through = [[47.09, 8.1], [47.11, 8.1]];
+  const away = [[47.09, 8.12], [47.11, 8.12]]; // ~1.5 km east
+  assert.ok(passes(spot, through));
+  assert.ok(!passes(spot, away));
+  const jamHere = { delayS: 180, points: [[47.098, 8.1], [47.1, 8.1]] };
+  const jamElsewhere = { delayS: 300, points: [[47.05, 8.1], [47.06, 8.1]] };
+  assert.equal(jamDelayAt(spot, [jamHere, jamElsewhere]), 180);
+  assert.equal(jamDelayAt(spot, []), 0);
+  assert.equal(jamDelayAt(spot, [{ delayS: 60 }]), null, 'recorded before jam locations were kept');
 });

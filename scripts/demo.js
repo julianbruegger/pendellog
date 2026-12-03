@@ -102,7 +102,8 @@ transaction(() => {
           .map(([name, R]) => {
             const extra = (cls === 'snow' ? 4 : cls === 'rain' ? 0.8 : 0) + (incident === name && Math.abs(min - center) < 60 ? 9 : 0);
             const minutes = R.base + R.peak * peak(min, center) * congestion + extra + gauss() * 0.7;
-            return { name, R: direction === 'to_work' ? R : reversed(R), minutes };
+            const jamS = 60 * 0.35 * R.peak * peak(min, center) * congestion;
+            return { name, R: direction === 'to_work' ? R : reversed(R), minutes, jamS };
           })
           .sort((a, b) => a.minutes - b.minutes);
         measured.forEach((m, rank) => {
@@ -111,6 +112,8 @@ transaction(() => {
             run_id: runId, variant_id: v.id, mode: 'car', provider: 'demo', source: 'suggested', rank,
             duration_s: Math.round(m.minutes * 60), no_traffic_s: Math.round(m.R.base * 60 * 0.92), delay_s: Math.round((m.minutes - m.R.base) * 60),
             distance_m: Math.round(10500 + rank * 900), match_score: 1,
+            // a made-up queue into the example bottleneck (Seetalplatz) at peak times
+            extra: m.jamS >= 30 ? { traffic: [{ category: 'JAM', delayS: Math.round(m.jamS), magnitude: 2, points: [[47.0725, 8.2775], [47.0691, 8.281]] }] } : null,
           });
         });
         // public transport: two lines, half-hourly each

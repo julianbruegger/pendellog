@@ -40,7 +40,14 @@
     "workParking": null,
     "parkingMinutes": 0,
     "sameRouteThreshold": 0.85,
-    "pinned": []
+    "pinned": [],
+    "hotspots": [
+      {
+        "name": "Seetalplatz",
+        "lat": 47.0691,
+        "lon": 8.281
+      }
+    ]
   },
   "transit": {
     "enabled": true,

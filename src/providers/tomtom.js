@@ -1,6 +1,7 @@
 // TomTom Routing API — car travel times with live traffic.
 // https://developer.tomtom.com/routing-api/documentation/tomtom-maps/calculate-route
 import { fetchJson } from '../http.js';
+import { lengthM, simplify } from '../geo.js';
 
 const BASE = 'https://api.tomtom.com/routing/1/calculateRoute';
 
@@ -32,21 +33,29 @@ export function parseTomTom(json) {
   if (!Array.isArray(json?.routes) || !json.routes.length) throw new Error('TomTom returned no routes');
   return json.routes.map((r) => {
     const s = r.summary || {};
+    const points = (r.legs || []).flatMap((l) => (l.points || []).map((p) => [p.latitude, p.longitude]));
     return {
       durationS: s.travelTimeInSeconds,
       noTrafficS: s.noTrafficTravelTimeInSeconds ?? null,
       historicS: s.historicTrafficTravelTimeInSeconds ?? null,
       delayS: s.trafficDelayInSeconds ?? null,
       distanceM: s.lengthInMeters,
-      points: (r.legs || []).flatMap((l) => (l.points || []).map((p) => [p.latitude, p.longitude])),
+      points,
       streets: streetLengths(r.guidance?.instructions || [], s.lengthInMeters),
       traffic: (r.sections || [])
         .filter((x) => x.sectionType === 'TRAFFIC')
-        .map((x) => ({
-          category: x.simpleCategory ?? null,
-          delayS: x.delayInSeconds ?? null,
-          magnitude: x.magnitudeOfDelay ?? null,
-        })),
+        .map((x) => {
+          // Where the jam is: its stretch of the route, simplified (also tells hotspots apart).
+          const stretch = points.slice(x.startPointIndex ?? 0, (x.endPointIndex ?? x.startPointIndex ?? 0) + 1);
+          return {
+            category: x.simpleCategory ?? null,
+            delayS: x.delayInSeconds ?? null,
+            magnitude: x.magnitudeOfDelay ?? null,
+            speedKmh: x.effectiveSpeedInKmh ?? null,
+            lengthM: stretch.length > 1 ? Math.round(lengthM(stretch)) : null,
+            points: stretch.length ? simplify(stretch, 15).map(([a, b]) => [+a.toFixed(5), +b.toFixed(5)]) : null,
+          };
+        }),
     };
   });
 }

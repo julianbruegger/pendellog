@@ -5,6 +5,7 @@ import crypto from 'node:crypto';
 import { ROOT } from './config.js';
 import { createContext } from './context.js';
 import { getDb, kvGet } from './db.js';
+import { hotspotsOf } from './hotspots.js';
 import { nextSlot } from './time.js';
 import { runSample, startScheduler } from './sampler.js';
 import { computeStats, exportCsv, nowView, parseQuery, recentRuns } from './stats.js';
@@ -84,6 +85,7 @@ function meta() {
       provider: cfg.car.provider,
       alternatives: cfg.car.alternatives,
       parkingMinutes: cfg.car.parkingMinutes,
+      hotspots: hotspotsOf(cfg),
     },
     transit: cfg.transit.enabled ? { ...cfg.transit, enabled: true } : { enabled: false },
     weather: cfg.weather.enabled,

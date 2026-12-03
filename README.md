@@ -72,6 +72,7 @@ put the four variables into `.env` and run `docker compose up -d`.
 | `car.alternatives` | Alternatives TomTom should return besides its best route (0–5, default 2). |
 | `car.workParking` | Where you park at work, `{ "name", "lat", "lon" }` or `{ "name", "address" }`. Car routes end/start there instead of at the office. |
 | `car.parkingMinutes` | Added to every car time: parking + walking between car park and office. |
+| `car.hotspots` | Bottlenecks whose jams are reported separately: `[{ "name": "Seetalplatz", "lat": 47.0691, "lon": 8.281, "radiusM": 250 }]`. A jam counts when TomTom places it within the radius on a route that drives through. |
 | `car.sameRouteThreshold` | How similar two route shapes must be (Jaccard of 120 m grid cells) to count as the same route. 0.85 default. |
 | `car.pinned` | Routes to measure on every sample: `[{ "name": "via Kriens", "direction": "to_work", "via": [[47.05, 8.25]] }]` with any name. Usually easier to pin from the dashboard. |
 | `transit.homeStop`, `workStop` | Stop names as in the SBB timetable. |
@@ -97,6 +98,17 @@ instead, so you still get the usual number of real options.
 Public transport options are grouped by line sequence and transfer stops ("RE7 → S1 · Luzern",
 "S6 → Bus 40 · Kriens"). The same departure seen in several samples counts once, using the
 last sighting (freshest delay).
+
+## Bottlenecks and live departures
+
+**Bottlenecks** (`car.hotspots`): TomTom says where along a route each jam is. The dashboard shows,
+per bottleneck, whether it jams right now and the typical jam delay by departure time. Normal
+red-light waits are already part of every drive time; this is the extra when it jams. Only samples
+taken since this was added count.
+
+**Live departures** (`/connection.html`, linked top right): a departure board for both directions with
+real-time delays, tight changes and the next options if you miss one. It loads straight from
+transport.opendata.ch in the browser.
 
 ## What to keep in mind for the statistics
 

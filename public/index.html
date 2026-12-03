@@ -23,6 +23,7 @@
             <button type="button" role="radio" data-dir="to_work" aria-checked="true">To work</button>
             <button type="button" role="radio" data-dir="to_home" aria-checked="false">Home</button>
           </div>
+          <a class="mast-link" href="/connection.html">Live departures →</a>
         </div>
         <p class="masthead-meta" id="masthead-meta"></p>
       </header>
@@ -53,6 +54,16 @@
         <div class="legend" id="when-legend"></div>
         <div class="chart" id="when-chart"></div>
         <div class="table-wrap" id="when-table" hidden></div>
+      </section>
+
+      <section class="block" id="hotspots-block" aria-labelledby="hot-h" hidden>
+        <div class="block-head">
+          <div>
+            <h2 id="hot-h">Bottlenecks</h2>
+            <p class="sub">Jam delay at known bottlenecks, from TomTom's live traffic on the routes that drive through them, by departure time. Normal red-light waits are already in every drive time; this is the extra when it jams.</p>
+          </div>
+        </div>
+        <div id="hotspots"></div>
       </section>
 
       <section class="block" aria-labelledby="score-h">

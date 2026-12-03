@@ -206,6 +206,7 @@ function renderAll() {
 
 function renderStats() {
   renderWhen();
+  renderHotspots();
   renderScorecard();
   renderHeat();
   renderWeather();
@@ -394,6 +395,24 @@ function renderNow() {
       ),
     );
   }
+  for (const hs of now.hotspots || []) {
+    const jam = hs.known && hs.delayMin >= 1;
+    body.append(
+      h(
+        'p',
+        { class: 'hotspot-now' },
+        h('strong', {}, hs.name),
+        ' · ',
+        !hs.known
+          ? h('span', { class: 'muted' }, 'jam location not recorded in this sample')
+          : jam
+            ? h('span', { class: 'delta up' }, `jam +${fmtMin(hs.delayMin)} min`)
+            : h('span', { class: 'delta flat' }, 'no jam'),
+        jam && hs.variantId ? h('span', { class: 'muted' }, ` on ${vName(hs.variantId)}`) : null,
+        h('span', { class: 'muted' }, ` · ${plural(hs.routes, 'route')} through it`),
+      ),
+    );
+  }
   if (pt.length) {
     body.append(h('p', { class: 'options-head' }, 'Public transport · next departures, door to door'));
     body.append(
@@ -471,6 +490,11 @@ function renderMap() {
   for (const p of [places.home, places.work]) {
     L.circleMarker([p.lat, p.lon], { radius: 7, color: surface, weight: 3, fillColor: ink, fillOpacity: 1 })
       .bindTooltip(p.name, { permanent: true, direction: 'top', offset: [0, -8] })
+      .addTo(mapLayer);
+  }
+  for (const hs of state.meta.car.hotspots || []) {
+    L.circle([hs.lat, hs.lon], { radius: hs.radiusM, color: ink, weight: 1.5, dashArray: '4 4', fill: false })
+      .bindTooltip(`${hs.name}: bottleneck, jams reported separately`)
       .addTo(mapLayer);
   }
   if (places.workParking) {
@@ -711,6 +735,39 @@ function drawWhen() {
     emphasis: state.emphasis ?? state.pinnedEmphasis,
     empty: state.meta.counts.runs ? 'No samples match these filters.' : 'The chart fills in as samples come in during your commute windows.',
   });
+}
+
+// ── bottlenecks ────────────────────────────────────────────────────────
+function hotspotSentence(hs) {
+  if (!hs.samples) return `No sample with a route through ${hs.name} yet (jam locations are recorded from now on).`;
+  if (hs.samples < 5) return `${plural(hs.samples, 'sample')} so far, too few to tell when it jams.`;
+  const out = [`Jam of a minute or more in ${hs.jamShare}% of ${plural(hs.samples, 'sample')}.`];
+  if (hs.worst && hs.worst.median >= 0.5) {
+    out.push(`Worst when leaving ${hhmm(hs.worst.b)}–${hhmm(hs.worst.b + state.stats.bucket)}: typically +${fmtMin(hs.worst.median)} min.`);
+  } else {
+    out.push('No departure time where it typically jams.');
+  }
+  return out.join(' ');
+}
+
+function renderHotspots() {
+  const list = state.stats.hotspots || [];
+  $('#hotspots-block').hidden = !list.length;
+  const box = $('#hotspots');
+  box.replaceChildren();
+  const [xMin, xMax] = windowRange();
+  for (const hs of list) {
+    const chart = h('div', { class: 'chart' });
+    box.append(h('h3', { class: 'hotspot-name' }, hs.name), h('p', { class: 'sub' }, hotspotSentence(hs)), chart);
+    lineChart(chart, {
+      series: [{ id: `hs-${hs.name}`, name: 'Jam delay', color: 'var(--ink)', points: hs.slots }],
+      xMin,
+      xMax,
+      bucket: state.stats.bucket,
+      height: 200,
+      empty: 'The chart fills in as samples with jam locations come in.',
+    });
+  }
 }
 
 // ── scorecard ──────────────────────────────────────────────────────────
@@ -1262,7 +1319,7 @@ new ResizeObserver((entries) => {
   if (w === lastWidth) return;
   lastWidth = w;
   clearTimeout(resizeTimer);
-  resizeTimer = setTimeout(() => state.stats && (drawWhen(), renderHeat()), 120);
+  resizeTimer = setTimeout(() => state.stats && (drawWhen(), renderHeat(), renderHotspots()), 120);
 }).observe($('.page'));
 
 async function poll() {

@@ -34,6 +34,9 @@ function validate(cfg) {
   if (wp && !(Number.isFinite(wp.lat) && Number.isFinite(wp.lon)) && !wp.address) {
     problems.push('"car.workParking" needs either lat/lon or an address (or null)');
   }
+  for (const h of cfg.car.hotspots || []) {
+    if (!h?.name || !Number.isFinite(h.lat) || !Number.isFinite(h.lon)) problems.push('each car.hotspots entry needs name, lat and lon (radiusM optional)');
+  }
   for (const p of cfg.car.pinned || []) {
     if (!p.name || !DIRECTIONS.has(p.direction) || !Array.isArray(p.via) || !p.via.length) {
       problems.push('each car.pinned entry needs name, direction ("to_work"/"to_home") and via: [[lat, lon], ...]');
