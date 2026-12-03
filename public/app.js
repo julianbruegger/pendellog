@@ -51,6 +51,37 @@ const state = {
   needToken: false,
 };
 
+function saveToken(token) {
+  state.token = token;
+  localStorage.setItem('pendellog.token', token);
+  const secure = location.protocol === 'https:' ? '; Secure' : '';
+  document.cookie = `pendellog_token=${encodeURIComponent(token)}; path=/; max-age=31536000; SameSite=Strict${secure}`;
+}
+if (state.token && !document.cookie.includes('pendellog_token=')) saveToken(state.token);
+
+/** PRIVATE mode, no valid token yet: the page has nothing to show but this form. */
+function renderLogin() {
+  const input = h('input', { type: 'password', placeholder: 'ADMIN_TOKEN', autocomplete: 'current-password', 'aria-label': 'Admin token' });
+  $('#notices').replaceChildren(
+    h(
+      'form',
+      {
+        class: 'notice',
+        onsubmit: (e) => {
+          e.preventDefault();
+          saveToken(input.value.trim());
+          location.reload();
+        },
+      },
+      h('strong', {}, 'This dashboard is private.'),
+      h('span', {}, 'Enter the admin token once; this browser keeps it.'),
+      input,
+      h('button', { class: 'btn', type: 'submit' }, 'Unlock'),
+    ),
+  );
+  input.focus();
+}
+
 async function api(path, { method = 'GET', body } = {}) {
   const headers = {};
   if (body) headers['Content-Type'] = 'application/json';
@@ -59,6 +90,10 @@ async function api(path, { method = 'GET', body } = {}) {
   const data = await res.json().catch(() => ({}));
   if (res.status === 401) {
     state.needToken = true;
+    if (!state.meta) {
+      renderLogin();
+      throw new Error('Locked');
+    }
     renderNotices();
     throw new Error('This change needs the admin token (see the box at the top).');
   }
@@ -233,8 +268,7 @@ function renderNotices() {
         class: 'notice',
         onsubmit: (e) => {
           e.preventDefault();
-          state.token = input.value.trim();
-          localStorage.setItem('pendellog.token', state.token);
+          saveToken(input.value.trim());
           state.needToken = false;
           renderNotices();
           toast('Token saved in this browser. Try again.');
@@ -1251,6 +1285,7 @@ async function poll() {
     await refreshAll();
     setInterval(poll, 60000);
   } catch (e) {
-    $('#now-body').replaceChildren(h('p', { class: 'err' }, `Could not load data: ${e.message}`));
+    if (state.needToken && !state.meta) $('#now-body').replaceChildren(h('p', { class: 'muted' }, 'Locked.'));
+    else $('#now-body').replaceChildren(h('p', { class: 'err' }, `Could not load data: ${e.message}`));
   }
 })();

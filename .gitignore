@@ -3,3 +3,6 @@ data/
 demo-data/
 config.json
 .env
+
+# Portainer stack variables (secrets)
+portainer.env

@@ -52,7 +52,15 @@ async function readJson(req) {
 function authorized(req, url) {
   if (!cfg.adminToken) return true;
   const h = req.headers.authorization || '';
-  const given = h.startsWith('Bearer ') ? h.slice(7) : req.headers['x-admin-token'] || url.searchParams.get('token') || '';
+  // The dashboard also keeps the token in a SameSite cookie, so plain links (CSV export) work.
+  const cookie = /(?:^|;\s*)pendellog_token=([^;]*)/.exec(req.headers.cookie || '');
+  let fromCookie = '';
+  try {
+    fromCookie = cookie ? decodeURIComponent(cookie[1]) : '';
+  } catch {
+    /* malformed cookie: ignore */
+  }
+  const given = h.startsWith('Bearer ') ? h.slice(7) : req.headers['x-admin-token'] || url.searchParams.get('token') || fromCookie;
   const a = Buffer.from(String(given));
   const b = Buffer.from(cfg.adminToken);
   return a.length === b.length && crypto.timingSafeEqual(a, b);
@@ -84,6 +92,7 @@ function meta() {
     counts,
     demo,
     writeProtected: !!cfg.adminToken,
+    private: cfg.private,
     hasConfigFile: !!cfg.configFile,
     defaultDirection: defaultDirection(cfg),
   };
@@ -159,7 +168,7 @@ const server = http.createServer(async (req, res) => {
     for (const [method, re, handler, needsToken] of routes) {
       const m = re.exec(url.pathname);
       if (!m || method !== req.method) continue;
-      if (needsToken && !authorized(req, url)) throw new HttpError(401, 'Admin token required');
+      if ((needsToken || cfg.private) && !authorized(req, url)) throw new HttpError(401, 'Admin token required');
       const out = await handler(req, url, m, res);
       if (!res.headersSent) send(res, 200, out ?? { ok: true });
       return;

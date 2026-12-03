@@ -1,15 +1,18 @@
-# Pendellog + Cloudflare Tunnel. Works as a Portainer stack straight from the Git repository:
-# set TOMTOM_API_KEY, ADMIN_TOKEN, CONFIG_JSON and TUNNEL_TOKEN as stack environment variables.
-# With plain Docker: put the same variables into .env next to this file, then `docker compose up -d --build`.
+# Pendellog + Cloudflare Tunnel. Portainer: Stacks → Add stack → paste or upload this file, then set
+# TOMTOM_API_KEY, ADMIN_TOKEN, CONFIG_JSON and TUNNEL_TOKEN as environment variables.
+# Plain Docker: put the same variables into .env next to this file, then `docker compose up -d`.
+# The image is built by GitHub Actions (.github/workflows/docker.yml). To build it yourself instead,
+# replace the image line with `build: .`.
 services:
   pendellog:
-    build: .
-    image: pendellog:latest
+    image: ghcr.io/julianbruegger/pendellog:latest
     container_name: pendellog
     restart: unless-stopped
     environment:
       TOMTOM_API_KEY: ${TOMTOM_API_KEY:?set TOMTOM_API_KEY}
-      ADMIN_TOKEN: ${ADMIN_TOKEN:-}
+      ADMIN_TOKEN: ${ADMIN_TOKEN:?set ADMIN_TOKEN}
+      # The whole dashboard needs the token (it shows where you live). 0 = readable without it.
+      PRIVATE: ${PRIVATE:-1}
       CONFIG_JSON: ${CONFIG_JSON:-}
       TZ: Europe/Zurich
     volumes:

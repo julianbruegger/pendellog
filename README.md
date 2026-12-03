@@ -34,20 +34,24 @@ npm start                            # dashboard on http://localhost:8080 + sche
 
 ### On a home server: Docker + Cloudflare Tunnel (Portainer)
 
+Update later: Portainer → the stack → *Pull and redeploy* (or `docker compose pull && docker compose up -d`).
+
 `docker-compose.yml` runs Pendellog plus a `cloudflared` container, so no port has to be opened.
 
 1. **Tunnel**: Cloudflare Zero Trust → Networks → Tunnels → *Create a tunnel* (Cloudflared). Copy the
    token from the install command. Public hostname: e.g. `pendeln.example.com` → service
    `HTTP` · `pendellog:8080`.
-2. **Access**: Zero Trust → Access → Applications → *Self-hosted* for the same hostname, policy *Allow*
-   with your e-mail. Do this: the dashboard shows where you live and when you leave.
-3. **Stack**: Portainer → Stacks → *Add stack* → *Repository*: this repo, compose path
-   `docker-compose.yml`. Environment variables:
+2. **Privacy**: the stack sets `PRIVATE=1`, so the whole dashboard asks for `ADMIN_TOKEN` once per
+   browser. It shows where you live and when you leave. Optionally add Cloudflare Access (Zero Trust →
+   Access → Applications → *Self-hosted*, same hostname) as a second layer.
+3. **Stack**: Portainer → Stacks → *Add stack* → *Upload* (or *Web editor*) with `docker-compose.yml`.
+   It pulls `ghcr.io/julianbruegger/pendellog:latest`, which GitHub Actions builds on every push.
+   Environment variables (*Load variables from .env file* takes a file with all four):
 
    | Variable | Value |
    |---|---|
    | `TOMTOM_API_KEY` | your TomTom key |
-   | `ADMIN_TOKEN` | a long random string (needed for rename/pin and *Sample now*) |
+   | `ADMIN_TOKEN` | a long random string: unlocks the dashboard (`PRIVATE=1`) and all changes |
    | `CONFIG_JSON` | your config in one line, see below |
    | `TUNNEL_TOKEN` | the tunnel token from step 1 |
 
@@ -57,7 +61,7 @@ npm start                            # dashboard on http://localhost:8080 + sche
 
 Data lives in the `pendellog-data` volume (`/data/commuter.db`); back it up like any volume. To move
 existing data, copy `data/commuter.db` into the volume before the first start. Without Portainer:
-put the four variables into `.env` and run `docker compose up -d --build`.
+put the four variables into `.env` and run `docker compose up -d`.
 
 ## Configuration (`config.json`)
 
@@ -74,7 +78,7 @@ put the four variables into `.env` and run `docker compose up -d --build`.
 | `transit.walkHomeMinutes`, `walkWorkMinutes` | Walk between door and stop, added to door-to-door time. |
 | `holidays.subdivision` | Canton for holidays, e.g. `CH-LU`, `CH-ZH`. |
 
-Environment: `TOMTOM_API_KEY`, `ADMIN_TOKEN`, `CONFIG_JSON` (whole config as JSON, wins over the file), `TUNNEL_TOKEN` (Docker), `PORT`, `DATA_DIR`, `CONFIG_FILE`.
+Environment: `TOMTOM_API_KEY`, `ADMIN_TOKEN`, `PRIVATE` (`1`: reading needs the token too), `CONFIG_JSON` (whole config as JSON, wins over the file), `TUNNEL_TOKEN` (Docker), `PORT`, `DATA_DIR`, `CONFIG_FILE`.
 
 ## How routes are told apart
 

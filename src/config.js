@@ -69,6 +69,9 @@ export function loadConfig() {
   cfg.car.tomtomKey = process.env.TOMTOM_API_KEY || cfg.car.tomtomKey || '';
   cfg.adminToken = process.env.ADMIN_TOKEN || cfg.adminToken || '';
   cfg.demo = process.env.DEMO === '1';
+  // PRIVATE=1: reading the dashboard needs the token too (it shows where you live).
+  cfg.private = process.env.PRIVATE === '1' || cfg.private === true;
+  if (cfg.private && !cfg.adminToken) throw new Error('PRIVATE=1 needs ADMIN_TOKEN: without it nobody could open the dashboard.');
   validate(cfg);
   return cfg;
 }
