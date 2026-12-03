@@ -95,7 +95,13 @@ function insertCar(runId, variantId, r, source, rank, match) {
 async function sampleCar({ cfg, places }, direction, runId, ts, errors) {
   const [from, to] = endpoints(places, direction);
   const key = cfg.car.tomtomKey;
-  const routes = await tomtomRoutes({ key, points: [from, to], alternatives: cfg.car.alternatives });
+  // Hidden routes (impossible or never taken) still come back from TomTom: ask for one more
+  // alternative per hidden route, so the usual number of usable routes remains.
+  const hiddenRoutes = getDb()
+    .prepare(`SELECT COUNT(*) AS n FROM variants WHERE direction = ? AND mode = 'car' AND hidden = 1`)
+    .get(direction).n;
+  const alternatives = Math.min(5, cfg.car.alternatives + hiddenRoutes);
+  const routes = await tomtomRoutes({ key, points: [from, to], alternatives });
   const seen = new Set();
   let n = 0;
   routes.forEach((r, rank) => {

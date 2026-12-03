@@ -90,6 +90,10 @@ after their longest road that the other routes don't use (e.g. "via Seestrasse")
 the app picks a waypoint on the route's distinctive section (shown on the map) and routes through it.
 Pinned routes give clean side-by-side comparisons; check the map that the waypoint makes sense.
 
+**Hide** a route TomTom suggests that you can't or won't drive (e.g. through a street you're not allowed
+to use): it is left out of all statistics, and every sample asks TomTom for one more alternative
+instead, so you still get the usual number of real options.
+
 Public transport options are grouped by line sequence and transfer stops ("RE7 → S1 · Luzern",
 "S6 → Bus 40 · Kriens"). The same departure seen in several samples counts once, using the
 last sighting (freshest delay).

@@ -789,7 +789,11 @@ function actions(v) {
       {
         type: 'button',
         class: 'link',
-        title: v.hidden ? 'Show this route again' : 'Hide from charts and lists (data is kept)',
+        title: v.hidden
+          ? 'Show this route again'
+          : v.mode === 'car'
+            ? 'Impossible or never taken: left out of all statistics, and TomTom is asked for one more alternative instead (data is kept)'
+            : 'Hide from charts and lists (data is kept)',
         onclick: () => patchVariant(v, { hidden: !v.hidden }, v.hidden ? 'Shown again' : 'Hidden'),
       },
       v.hidden ? 'Show' : 'Hide',
