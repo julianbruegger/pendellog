@@ -103,6 +103,47 @@ export function matchCarRoute(direction, route, ts, threshold) {
   return { id, score: 1, created: true };
 }
 
+/**
+ * A route the user asked to track through given points, measured on every sample. If a known
+ * route already has that shape, it is pinned (and renamed) instead of adding a twin.
+ */
+export function createPinnedRoute({ direction, name, via, route, ts, threshold }) {
+  const db = getDb();
+  if (route?.points?.length > 1) {
+    const cells = cellsOf(route.points);
+    let best = null;
+    for (const r of db.prepare(`SELECT id, cells FROM variants WHERE direction = ? AND mode = 'car' AND cells IS NOT NULL`).all(direction)) {
+      const score = jaccard(cells, JSON.parse(r.cells));
+      if (!best || score > best.score) best = { id: r.id, score };
+    }
+    if (best && best.score >= threshold) {
+      const v = db.prepare('SELECT * FROM variants WHERE id = ?').get(best.id);
+      update('variants', v.id, {
+        pinned: true,
+        via,
+        hidden: false,
+        name: name || v.name,
+        color_slot: v.color_slot ?? freeSlot(direction, v.id),
+      });
+      return { ...toApi(db.prepare('SELECT * FROM variants WHERE id = ?').get(v.id)), merged: true };
+    }
+  }
+  const id = insert('variants', {
+    direction,
+    mode: 'car',
+    key: `custom:${direction}:${crypto.randomUUID().slice(0, 8)}`,
+    auto_name: uniqueName(direction, name),
+    pinned: 1,
+    via,
+    color_slot: freeSlot(direction),
+    first_seen: ts,
+    last_seen: ts,
+    seen: 0,
+  });
+  if (route?.points?.length > 1) recordGeometry(id, route, ts);
+  return { ...toApi(db.prepare('SELECT * FROM variants WHERE id = ?').get(id)), merged: false };
+}
+
 /** A pinned route from the config gets its shape from its first measurement. */
 export function recordGeometry(id, route, ts) {
   update('variants', id, {

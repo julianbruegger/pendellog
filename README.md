@@ -91,6 +91,12 @@ after their longest road that the other routes don't use (e.g. "via Seestrasse")
 the app picks a waypoint on the route's distinctive section (shown on the map) and routes through it.
 Pinned routes give clean side-by-side comparisons; check the map that the waypoint makes sense.
 
+**Track a route through places** (form under the scorecard, or `POST /api/admin/routes` with
+`{ "places": "Erlenstrasse 1, Emmenbrücke; Sonnenplatz, Emmenbrücke", "direction": "both" }`): for a way
+TomTom doesn't suggest by itself. The places are waypoints in driving order to work (reversed for the
+way home); the route is measured on every sample. If a known route already has that shape, that one is
+pinned and renamed instead.
+
 **Hide** a route TomTom suggests that you can't or won't drive (e.g. through a street you're not allowed
 to use): it is left out of all statistics, and every sample asks TomTom for one more alternative
 instead, so you still get the usual number of real options.

@@ -9,7 +9,9 @@ import { hotspotsOf } from './hotspots.js';
 import { nextSlot } from './time.js';
 import { runSample, startScheduler } from './sampler.js';
 import { computeStats, exportCsv, nowView, parseQuery, recentRuns } from './stats.js';
-import { listVariants, setVariant, HttpError } from './variants.js';
+import { createPinnedRoute, listVariants, setVariant, HttpError } from './variants.js';
+import { endpoints, geocodeCached } from './places.js';
+import { tomtomRoutes } from './providers/tomtom.js';
 import { addTrip, deleteTrip, defaultDirection, hookTrip, listTrips, setTrip } from './trips.js';
 
 const ctx = await createContext();
@@ -102,6 +104,57 @@ function meta() {
 
 const dir = (v) => (v === 'to_home' ? 'to_home' : 'to_work');
 
+/**
+ * Track a car route through places (or points), given in driving order to work; the way home
+ * uses them in reverse. Each direction is routed once right away so it shows on the map.
+ */
+async function addRoute(body) {
+  if (!ctx.places) throw new HttpError(503, `Home/work location not resolved yet: ${ctx.placesError}`);
+  const dirs = body.direction === 'both' ? ['to_work', 'to_home'] : [dir(body.direction)];
+  const isPoint = (p) => Array.isArray(p) && p.length === 2 && p.every(Number.isFinite);
+  let via = Array.isArray(body.via) && body.via.every(isPoint) ? body.via : null;
+  const names = [];
+  if (!via) {
+    const places = (Array.isArray(body.places) ? body.places : String(body.places || '').split(/[;\n]/))
+      .map((s) => String(s).trim())
+      .filter(Boolean);
+    if (!places.length || places.length > 5) throw new HttpError(400, 'Give 1 to 5 places the route should pass, in driving order to work.');
+    if (places.some((p) => p.includes('�'))) throw new HttpError(400, 'Place names arrived garbled: send them as UTF-8.');
+    via = [];
+    for (const p of places) {
+      let hit;
+      try {
+        hit = await geocodeCached(p);
+      } catch (e) {
+        throw new HttpError(400, e.message);
+      }
+      via.push([hit.lat, hit.lon]);
+      names.push(p.split(',')[0].replace(/\s+\d+\w?$/, '').trim());
+    }
+  }
+  if (!via.length || via.length > 5) throw new HttpError(400, 'Give 1 to 5 waypoints.');
+  const name = String(body.name || '').trim().slice(0, 60) || (names.length ? `via ${names.join(' & ')}` : 'Custom route');
+  const ts = new Date().toISOString();
+  const routes = [];
+  for (const d of dirs) {
+    const pts = d === 'to_work' ? via : [...via].reverse();
+    const [from, to] = endpoints(ctx.places, d);
+    let route = null;
+    if (cfg.car.tomtomKey) {
+      try {
+        [route] = await tomtomRoutes({ key: cfg.car.tomtomKey, points: [from, ...pts, to] });
+      } catch {
+        /* shape comes with the next sample */
+      }
+    }
+    routes.push({
+      ...createPinnedRoute({ direction: d, name, via: pts, route, ts, threshold: cfg.car.sameRouteThreshold }),
+      minutes: route ? Math.round((10 * route.durationS) / 60) / 10 + (cfg.car.parkingMinutes || 0) : null,
+    });
+  }
+  return { routes };
+}
+
 // [method, pattern, handler(req, url, match), needsToken]
 const routes = [
   ['GET', /^\/api\/meta$/, () => meta()],
@@ -135,6 +188,7 @@ const routes = [
     true,
   ],
   ['POST', /^\/api\/admin\/variants\/(\d+)$/, async (req, url, m) => setVariant(Number(m[1]), await readJson(req)), true],
+  ['POST', /^\/api\/admin\/routes$/, async (req) => addRoute(await readJson(req)), true],
   ['POST', /^\/api\/admin\/trips$/, async (req) => ({ id: addTrip(await readJson(req)) }), true],
   ['POST', /^\/api\/admin\/trips\/(\d+)$/, async (req, url, m) => (setTrip(Number(m[1]), await readJson(req)), { ok: true }), true],
   ['DELETE', /^\/api\/admin\/trips\/(\d+)$/, (req, url, m) => (deleteTrip(Number(m[1])), { ok: true }), true],

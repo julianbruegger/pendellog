@@ -22,6 +22,17 @@ async function resolve(p) {
   return { name: p.name, lat: hit.lat, lon: hit.lon, label: hit.label };
 }
 
+/** Geocode once, then answer from the cache (kv). */
+export async function geocodeCached(text) {
+  const key = `geocode:${text}`;
+  let hit = kvGet(key);
+  if (!hit) {
+    hit = await geocode(text);
+    kvSet(key, hit);
+  }
+  return hit;
+}
+
 export async function resolvePlaces(cfg) {
   const [home, work, workParking] = await Promise.all([
     resolve(cfg.home),

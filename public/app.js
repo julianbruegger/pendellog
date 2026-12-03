@@ -205,6 +205,7 @@ function renderAll() {
 }
 
 function renderStats() {
+  renderAddRoute();
   renderWhen();
   renderHotspots();
   renderScorecard();
@@ -768,6 +769,55 @@ function renderHotspots() {
       empty: 'The chart fills in as samples with jam locations come in.',
     });
   }
+}
+
+// ── track a route through places ───────────────────────────────────────
+function renderAddRoute() {
+  const d = $('#add-route');
+  if (d.childElementCount || state.meta.demo || !state.meta.car.ready) return;
+  const through = h('input', { name: 'through', required: true, size: 42, placeholder: 'Erlenstrasse, Emmenbrücke; Sonnenplatz, Emmenbrücke' });
+  const name = h('input', { name: 'name', size: 22, placeholder: 'automatic' });
+  const dirSel = h(
+    'select',
+    { name: 'direction' },
+    h('option', { value: 'both' }, 'Both directions'),
+    h('option', { value: 'to_work' }, 'To work only'),
+    h('option', { value: 'to_home' }, 'Home only'),
+  );
+  const btn = h('button', { class: 'btn', type: 'submit' }, 'Track it');
+  const form = h(
+    'form',
+    {
+      class: 'trip-form',
+      onsubmit: async (e) => {
+        e.preventDefault();
+        btn.disabled = true;
+        try {
+          const out = await api('/api/admin/routes', { method: 'POST', body: { places: through.value, name: name.value, direction: dirSel.value } });
+          const msg = out.routes
+            .map((r) => `${r.name} (${r.direction === 'to_work' ? 'to work' : 'home'}${r.minutes != null ? `, ${Math.round(r.minutes)} min now` : ''}${r.merged ? ', known route now pinned' : ''})`)
+            .join(' · ');
+          toast(`Tracked on every sample: ${msg}`);
+          through.value = '';
+          name.value = '';
+          await refreshAll();
+        } catch (err) {
+          toast(err.message);
+        } finally {
+          btn.disabled = false;
+        }
+      },
+    },
+    h('label', {}, 'Through (in order to work, separated by ;)', through),
+    h('label', {}, 'Name', name),
+    h('label', {}, 'Direction', dirSel),
+    btn,
+  );
+  d.append(
+    h('summary', {}, 'Track a route through places'),
+    h('p', { class: 'muted' }, 'For a way TomTom does not suggest by itself. It is measured on every sample; the way home uses the places in reverse. If a known route already has that shape, that one is pinned instead.'),
+    form,
+  );
 }
 
 // ── scorecard ──────────────────────────────────────────────────────────
