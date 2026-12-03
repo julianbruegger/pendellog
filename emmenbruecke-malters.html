@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Emmenbrücke → Malters | Busverbindungen</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg:    #141210;
+  --fg:    #ede9e0;
+  --mid:   #6b6860;
+  --dim:   #282520;
+  --ok:    #3da861;
+  --warn:  #e08020;
+  --err:   #e84040;
+}
+
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  padding: 2rem 2.5rem;
+  min-height: 100vh;
+}
+
+/* ── HEADER ─────────────────────────────────────────── */
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding-bottom: .8rem;
+  margin-bottom: 2rem;
+  border-bottom: 3px solid var(--fg);
+}
+
+.h-left h1 {
+  font-size: clamp(1.3rem, 3vw, 1.9rem);
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: -.02em;
+}
+.h-left h1 .sep { color: var(--mid); font-weight: 200; margin: 0 .3em; }
+
+.h-left .sub {
+  font-size: .62rem;
+  color: var(--mid);
+  text-transform: uppercase;
+  letter-spacing: .12em;
+  margin-top: .3rem;
+}
+
+.h-right { text-align: right; }
+
+#clock {
+  font-size: clamp(2.4rem, 5vw, 3.4rem);
+  font-weight: 100;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -.04em;
+  line-height: 1;
+}
+
+#dateline {
+  font-size: .6rem;
+  color: var(--mid);
+  text-transform: uppercase;
+  letter-spacing: .1em;
+  margin-top: .3rem;
+}
+
+/* ── TWO-DIRECTION GRID ──────────────────────────────── */
+.directions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: start;
+}
+@media (max-width: 960px) { .directions { grid-template-columns: 1fr; } }
+
+.directions > section:first-child { padding-right: 2.5rem; border-right: 1px solid var(--dim); }
+.directions > section:last-child  { padding-left:  2.5rem; }
+
+.dir-header {
+  font-size: .6rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .14em;
+  color: var(--mid);
+  padding-bottom: .55rem;
+  margin-bottom: .2rem;
+  border-bottom: 2px solid var(--fg);
+}
+.dir-header .dn { color: var(--fg); }
+.dir-header .ds { font-weight: 200; margin: 0 .35em; }
+
+/* ── CARDS ───────────────────────────────────────────── */
+.card {
+  padding: .8rem 0 .8rem .6rem;
+  border-bottom: 1px solid var(--dim);
+  border-left: 2px solid transparent;
+}
+.card.is-next { border-left-color: var(--fg); }
+.card.is-past { opacity: .3; }
+
+.card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: .4rem;
+  margin-bottom: .6rem;
+}
+
+.main-times {
+  font-size: clamp(1.5rem, 3.5vw, 2rem);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -.04em;
+  line-height: 1;
+}
+.main-times .to  { color: var(--mid); font-weight: 100; margin: 0 .15em; }
+.main-times .arr { color: var(--mid); }
+
+.meta {
+  font-size: .65rem;
+  color: var(--mid);
+  text-transform: uppercase;
+  letter-spacing: .05em;
+  display: flex;
+  align-items: center;
+  gap: .3rem;
+  flex-wrap: wrap;
+}
+.meta-sep { color: var(--dim); }
+.st-next  { color: var(--fg);   font-weight: 900; }
+.st-ok    { color: var(--ok);   font-weight: 700; }
+.st-delay { color: var(--err);  font-weight: 700; }
+.st-soon  { color: var(--warn); font-weight: 700; }
+.st-now   { color: var(--err);  font-weight: 900; }
+
+.delay-tag {
+  font-size: .55rem;
+  font-weight: 900;
+  color: var(--err);
+  vertical-align: super;
+  margin-left: .12em;
+}
+
+/* ── JOURNEY TABLE ───────────────────────────────────── */
+table.jt { width: 100%; border-collapse: collapse; table-layout: auto; }
+table.jt td { padding: 0; }
+
+.jt .t-time {
+  text-align: center;
+  font-size: .72rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  vertical-align: bottom;
+  padding-bottom: .28rem;
+  width: 1%;
+}
+.jt .t-time .a { color: var(--mid); display: block; font-size: .62rem; font-weight: 400; }
+.jt .t-time .d { color: var(--fg);  display: block; }
+
+.jt .t-lbl {
+  text-align: center;
+  font-size: .6rem;
+  font-weight: 900;
+  letter-spacing: .07em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  vertical-align: bottom;
+  padding-bottom: .18rem;
+}
+
+.jt .t-dot { text-align: center; width: 1%; white-space: nowrap; vertical-align: middle; }
+.jt .t-bar { vertical-align: middle; padding: 0; }
+
+.dot {
+  width: 9px; height: 9px;
+  border-radius: 50%;
+  display: inline-block;
+  background: var(--fg);
+  box-shadow: 0 0 0 2px var(--bg), 0 0 0 3.5px var(--fg);
+}
+.dot.xfer  { background: var(--mid); box-shadow: 0 0 0 2px var(--bg), 0 0 0 3.5px var(--mid); }
+.dot.tight { background: #c07000;    box-shadow: 0 0 0 2px var(--bg), 0 0 0 3.5px #c07000; }
+
+.bar { height: 3px; width: 100%; }
+
+.jt .t-name {
+  text-align: center;
+  font-size: .62rem;
+  color: var(--mid);
+  padding-top: .3rem;
+  vertical-align: top;
+  width: 1%;
+  max-width: 80px;
+  white-space: normal;
+  line-height: 1.3;
+}
+
+/* Tight warnings — Bauhaus yellow/black */
+.tight-warn {
+  display: inline-block;
+  margin-top: .22rem;
+  padding: .05rem .28rem;
+  background: #f0c000;
+  color: #111;
+  font-size: .58rem;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: .05em;
+  white-space: nowrap;
+}
+.tight-warn.ultra {
+  background: #111;
+  color: #f0c000;
+  animation: pulse-warn 1.2s ease-in-out infinite;
+}
+@keyframes pulse-warn { 0%,100%{opacity:1} 50%{opacity:.45} }
+
+/* Platform badges */
+.plat {
+  display: inline-block;
+  margin-top: .18rem;
+  padding: .03rem .22rem;
+  background: var(--dim);
+  color: var(--fg);
+  font-size: .58rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.plat-change { background: #f0c000; }
+
+/* ── MISSED CONNECTION PANEL ─────────────────────────── */
+.miss-panel { margin-top: .5rem; }
+
+.miss-panel > summary {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  gap: .35rem;
+  font-size: .58rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .1em;
+  color: var(--warn);
+  cursor: pointer;
+  padding: .35rem 0;
+  user-select: none;
+}
+.miss-panel > summary::-webkit-details-marker { display: none; }
+.miss-panel > summary::before {
+  content: '▶';
+  font-size: .45rem;
+  display: inline-block;
+  transition: transform .15s;
+}
+.miss-panel[open] > summary::before { transform: rotate(90deg); }
+
+.miss-body {
+  border-left: 2px solid var(--warn);
+  padding-left: .65rem;
+  padding-bottom: .2rem;
+  margin-top: .15rem;
+}
+.miss-label {
+  font-size: .55rem;
+  text-transform: uppercase;
+  letter-spacing: .1em;
+  color: var(--mid);
+  margin-bottom: .3rem;
+}
+.miss-row {
+  display: flex;
+  align-items: baseline;
+  gap: .4rem;
+  padding: .2rem 0;
+  font-variant-numeric: tabular-nums;
+  border-bottom: 1px solid var(--dim);
+}
+.miss-row:last-child { border-bottom: none; }
+.miss-time { font-size: .82rem; font-weight: 800; }
+.miss-arr  { font-size: .75rem; font-weight: 400; color: var(--mid); }
+.miss-meta { font-size: .58rem; color: var(--mid); text-transform: uppercase; letter-spacing: .04em; margin-left: auto; }
+
+/* ── STATUS BAR ──────────────────────────────────────── */
+#status {
+  margin-top: 1.5rem;
+  text-align: center;
+  font-size: .58rem;
+  color: var(--mid);
+  text-transform: uppercase;
+  letter-spacing: .1em;
+}
+#status .spin { display: inline-block; animation: spin .8s linear infinite; margin-right: .3em; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.msg { text-align: center; padding: 2rem 1rem; color: var(--mid); font-size: .7rem; text-transform: uppercase; letter-spacing: .08em; }
+.err { color: var(--err); }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="h-left">
+    <h1>Emmenbrücke <span class="sep">↔</span> Malters</h1>
+    <div class="sub">SBB &middot; VBL &middot; BLS &middot; AutoAG &middot; PostAuto</div>
+  </div>
+  <div class="h-right">
+    <div id="clock">--:--</div>
+    <div id="dateline"></div>
+  </div>
+</header>
+
+<div class="directions">
+  <section>
+    <div class="dir-header"><span class="dn">Emmenbrücke</span><span class="ds">→</span><span class="dn">Malters</span></div>
+    <div id="conn-fwd"><div class="msg">Wird geladen…</div></div>
+  </section>
+  <section>
+    <div class="dir-header"><span class="dn">Malters</span><span class="ds">→</span><span class="dn">Emmenbrücke</span></div>
+    <div id="conn-rev"><div class="msg">Wird geladen…</div></div>
+  </section>
+</div>
+<div id="status"></div>
+
+<script>
+'use strict';
+
+const FROM  = 'Emmenbrücke';
+const TO    = 'Malters';
+const VIA   = 'Luzern';
+const LIMIT = 9;
+
+// ── operator colour map ───────────────────────────────
+const OP_STYLES = [
+  { match: /sbb/i,                         color: '#dc2626', name: 'SBB'     },
+  { match: /vbl|verkehrsbetriebe luzern/i, color: '#1d4ed8', name: 'VBL'     },
+  { match: /\bbls\b/i,                     color: '#00863a', name: 'BLS'     },
+  { match: /rothenburg|auto\s*ag|aagr/i,   color: '#d97706', name: 'AutoAG'  },
+  { match: /postauto|post\s*auto/i,        color: '#f59e0b', name: 'PostAuto' },
+];
+
+// Line numbers the API returns with a null operator — keyed by number without leading zeros
+const LINE_OPERATORS = {
+  '40':  { color: '#d97706', name: 'AutoAG'   },
+  '214': { color: '#f59e0b', name: 'PostAuto' },
+};
+
+function opStyle(section) {
+  if (!section.journey) return { color: '#4b5563', name: '', raw: '' };
+  const j   = section.journey;
+  const src = [j.operator, j.name, j.category].filter(Boolean).join(' ');
+  for (const s of OP_STYLES) if (s.match.test(src)) return { ...s, raw: j.operator || j.name || '' };
+  // Fallback: explicit line-number map for lines the API returns with no operator text
+  const num = String(j.number || '').replace(/^0+/, '');
+  if (LINE_OPERATORS[num]) return { ...LINE_OPERATORS[num], raw: j.operator || '' };
+  return { color: '#4b5563', name: (j.operator || j.name || '').slice(0, 8), raw: j.operator || '' };
+}
+
+// ── formatting helpers ────────────────────────────────
+function fmtTime(ts) {
+  if (!ts) return '–';
+  return new Date(ts * 1000).toLocaleTimeString('de-CH', { hour: '2-digit', minute: '2-digit' });
+}
+
+function fmtDur(conn) {
+  const d = (conn.to.arrivalTimestamp || 0) - (conn.from.departureTimestamp || 0);
+  if (d <= 0) return '';
+  const m = Math.round(d / 60);
+  return m >= 60 ? `${Math.floor(m/60)}h ${m%60}min` : `${m} min`;
+}
+
+function platTag(plat) {
+  if (!plat) return '';
+  return `<br><span class="plat">Gl.&thinsp;${esc(plat)}</span>`;
+}
+
+// Returns time string with optional red "+Xmin" superscript when delayed
+function fmtTimeLive(ts, delaySecs) {
+  if (!ts) return '–';
+  const m = delaySecs ? Math.round(delaySecs / 60) : 0;
+  const actualTs = m > 0 ? ts + delaySecs : ts;
+  const t = fmtTime(actualTs);
+  return m > 0 ? `${t}<span class="delay-tag">+${m}'</span>` : t;
+}
+
+function statusText(delay) {
+  if (delay === null || delay === undefined) return '';
+  const m = Math.round(delay / 60);
+  if (m <= 0) return '<span class="meta-sep">·</span><span class="st-ok">&#x2713; Pünktlich</span>';
+  return `<span class="meta-sep">·</span><span class="st-delay">+${m} min</span>`;
+}
+
+function minsUntil(ts) {
+  return ts ? Math.round((ts * 1000 - Date.now()) / 60_000) : null;
+}
+
+function countdownText(ts) {
+  const m = minsUntil(ts);
+  if (m === null || m < 0) return '';
+  if (m === 0) return '<span class="meta-sep">·</span><span class="st-now">Jetzt</span>';
+  if (m <= 3)  return `<span class="meta-sep">·</span><span class="st-now">in ${m} min</span>`;
+  if (m <= 10) return `<span class="meta-sep">·</span><span class="st-soon">in ${m} min</span>`;
+  return `<span class="meta-sep">·</span><span>in ${m} min</span>`;
+}
+
+// ── journey visualisation ─────────────────────────────
+function legLabel(sec) {
+  const j = sec.journey;
+  if (!j) return '';
+  const st = opStyle(sec);
+  const cat = j.category || '';
+  const num = j.number   || '';
+  // title shows raw API operator for debugging (hover in browser)
+  return `<span style="color:${st.color}" title="${esc(st.raw)}">${cat}&thinsp;${num}</span>`;
+}
+
+function renderJourney(sections) {
+  if (!sections?.length) return '';
+  const legs = sections.filter(s => s.journey); // drop pure walk segments
+  if (!legs.length) return '';
+
+  let r1='', r2='', r3='', r4='';   // times | labels | bars+dots | names
+
+  legs.forEach((sec, i) => {
+    const isFirst = i === 0;
+    const isLast  = i === legs.length - 1;
+    const next    = isLast ? null : legs[i+1];
+    const st      = opStyle(sec);
+    const color   = st.color;
+    const barClass = 'bar';
+
+    // — first station —
+    if (isFirst) {
+      const depPlat = sec.departure.platform;
+      r1 += `<td class="t-time">${fmtTimeLive(sec.departure.departureTimestamp, sec.departure.delay)}</td>`;
+      r2 += `<td></td>`;
+      r3 += `<td class="t-dot"><span class="dot"></span></td>`;
+      r4 += `<td class="t-name">${esc(sec.departure.station.name)}${platTag(depPlat)}</td>`;
+    }
+
+    // — leg —
+    r1 += `<td></td>`;
+    r2 += `<td class="t-lbl">${legLabel(sec)}</td>`;
+    r3 += `<td class="t-bar"><div class="${barClass}" style="background:${color}"></div></td>`;
+    r4 += `<td></td>`;
+
+    // — arrival station —
+    let tCell;
+    let tightWarn = '';
+    let dotClass  = isLast ? 'dot' : 'dot xfer';
+
+    if (isLast) {
+      tCell = fmtTimeLive(sec.arrival.arrivalTimestamp, sec.arrival.delay);
+    } else if (next && next.departure.departureTimestamp !== sec.arrival.arrivalTimestamp) {
+      const waitMins = Math.round((next.departure.departureTimestamp - sec.arrival.arrivalTimestamp) / 60);
+      tCell = `<span class="a">&#x2193; ${fmtTimeLive(sec.arrival.arrivalTimestamp, sec.arrival.delay)}</span>`
+            + `<span class="d">&#x2191; ${fmtTimeLive(next.departure.departureTimestamp, next.departure.delay)}</span>`;
+      if (waitMins <= 2) {
+        tightWarn = `<br><span class="tight-warn ultra">&#x26A0;&#x26A0; ${waitMins} min — ultraknapp!</span>`;
+        dotClass  = 'dot tight';
+      } else if (waitMins <= 4) {
+        tightWarn = `<br><span class="tight-warn">&#x26A0; ${waitMins} min Umstieg</span>`;
+        dotClass  = 'dot tight';
+      }
+    } else {
+      tCell = fmtTime(sec.arrival.arrivalTimestamp);
+    }
+
+    // platform: show arrival plat; if transfer, also show next departure plat (highlighted if different)
+    const arrPlat  = sec.arrival.platform;
+    const nextPlat = next?.departure.platform;
+    let platHtml = '';
+    if (isLast) {
+      platHtml = platTag(arrPlat);
+    } else if (arrPlat || nextPlat) {
+      const same = arrPlat === nextPlat;
+      platHtml = arrPlat  ? `<br><span class="plat">&#x2193;&thinsp;${esc(arrPlat)}</span>`  : '';
+      platHtml += nextPlat ? `<br><span class="plat${same ? '' : ' plat-change'}">&#x2191;&thinsp;${esc(nextPlat)}</span>` : '';
+    }
+
+    r1 += `<td class="t-time">${tCell}</td>`;
+    r2 += `<td></td>`;
+    r3 += `<td class="t-dot"><span class="${dotClass}"></span></td>`;
+    r4 += `<td class="t-name">${esc(sec.arrival.station.name)}${tightWarn}${platHtml}</td>`;
+  });
+
+  return `<table class="jt"><tbody>
+    <tr>${r1}</tr>
+    <tr>${r2}</tr>
+    <tr>${r3}</tr>
+    <tr>${r4}</tr>
+  </tbody></table>`;
+}
+
+// ── missed-connection dropdown ────────────────────────
+function renderMissPanel(conn, viaConns) {
+  if (!viaConns?.length) return '';
+  const legs = (conn.sections || []).filter(s => s.journey);
+  let tightDepTs = null;
+  for (let i = 0; i < legs.length - 1; i++) {
+    const waitM = Math.round(
+      (legs[i+1].departure.departureTimestamp - legs[i].arrival.arrivalTimestamp) / 60
+    );
+    if (waitM >= 1 && waitM <= 4) { tightDepTs = legs[i+1].departure.departureTimestamp; break; }
+  }
+  if (!tightDepTs) return '';
+
+  const alts = viaConns
+    .filter(v => (v.from.departureTimestamp || 0) > tightDepTs)
+    .slice(0, 4);
+  if (!alts.length) return '';
+
+  const rows = alts.map(v => {
+    const xf = (v.transfers ?? 0) === 0 ? 'Direkt' : `${v.transfers} Umstieg`;
+    return `<div class="miss-row">
+      <span class="miss-time">${fmtTime(v.from.departureTimestamp)}</span>
+      <span class="miss-arr">→ ${fmtTime(v.to.arrivalTimestamp)}</span>
+      <span class="miss-meta">${fmtDur(v)} · ${xf}</span>
+    </div>`;
+  }).join('');
+
+  return `<details class="miss-panel">
+    <summary>Anschluss verpasst?</summary>
+    <div class="miss-body">
+      <div class="miss-label">Nächste ab ${esc(VIA)}</div>
+      ${rows}
+    </div>
+  </details>`;
+}
+
+// ── card rendering ────────────────────────────────────
+function renderCards(conns, viaConns) {
+  if (!conns?.length) return '<div class="msg">Keine Verbindungen gefunden.</div>';
+
+  const now = Date.now();
+  const visible = conns.filter(c => (c.from.departureTimestamp || 0) * 1000 > now - 90_000);
+  if (!visible.length) return '<div class="msg">Keine aktuellen Verbindungen. Aktualisiere…</div>';
+
+  return visible.map((c, idx) => {
+    const depTs   = c.from.departureTimestamp;
+    const arrTs   = c.to.arrivalTimestamp;
+    const depMs   = (depTs || 0) * 1000;
+    const isPast  = depMs < now - 90_000;
+    const isNext  = idx === 0;
+    const xfers   = c.transfers ?? 0;
+    const xferTxt = xfers === 0 ? 'Direkt' : xfers === 1 ? '1 Umstieg' : `${xfers} Umstiege`;
+    const depDelay = c.from.delay;
+    const arrDelay = c.to.delay;
+
+    return `<div class="card${isNext ? ' is-next' : ''}${isPast ? ' is-past' : ''}">
+      <div class="card-top">
+        <div class="main-times">
+          ${fmtTimeLive(depTs, depDelay)}<span class="to">→</span><span class="arr">${fmtTimeLive(arrTs, arrDelay)}</span>
+        </div>
+        <div class="meta">
+          ${isNext ? '<span class="st-next">&#x25B6;</span><span class="meta-sep">·</span>' : ''}
+          <span>${fmtDur(c)}</span>
+          <span class="meta-sep">·</span>
+          <span>${xferTxt}</span>
+          ${statusText(depDelay)}
+          ${countdownText(depTs)}
+        </div>
+      </div>
+      ${renderJourney(c.sections)}
+      ${renderMissPanel(c, viaConns)}
+    </div>`;
+  }).join('');
+}
+
+// ── tiny XSS guard ────────────────────────────────────
+function esc(s) {
+  return String(s)
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+// ── data loading ──────────────────────────────────────
+let cachedFwd    = null;
+let cachedRev    = null;
+let cachedViaFwd = [];   // Luzern → Malters, for missed-connection dropdown
+let cachedViaRev = [];   // Luzern → Emmenbrücke
+
+async function fetchConns(from, to, limit, date, time) {
+  const url = `https://transport.opendata.ch/v1/connections`
+    + `?from=${encodeURIComponent(from)}&to=${encodeURIComponent(to)}`
+    + `&limit=${limit}&date=${date}&time=${time}`;
+  const res = await fetch(url);
+  if (!res.ok) throw new Error(`HTTP ${res.status} (${from}→${to})`);
+  return (await res.json()).connections || [];
+}
+
+function synthesize(firstLeg, secondLeg) {
+  const sections = [
+    ...(firstLeg.sections  || []).filter(s => s.journey),
+    ...(secondLeg.sections || []).filter(s => s.journey),
+  ];
+  return {
+    from:       firstLeg.from,
+    to:         secondLeg.to,
+    transfers:  Math.max(0, sections.length - 1),
+    sections,
+    _synthetic: true,
+  };
+}
+
+// Fetch one direction and stitch in tight via-Luzern connections the API filtered out
+async function loadDirection(from, to, date, time) {
+  const [official, f2v, v2t] = await Promise.all([
+    fetchConns(from, to,  LIMIT, date, time),
+    fetchConns(from, VIA, LIMIT, date, time),
+    fetchConns(VIA,  to,  16,    date, time),
+  ]);
+  const synthetic = [];
+  for (const fv of f2v) {
+    const arrTs = fv.to?.arrivalTimestamp;
+    if (!arrTs) continue;
+    for (const vt of v2t) {
+      const depTs = vt.from?.departureTimestamp;
+      if (!depTs) continue;
+      const waitM = Math.round((depTs - arrTs) / 60);
+      if (waitM < 1 || waitM > 5) continue;
+      const dup = official.some(o =>
+        o.from.departureTimestamp === fv.from.departureTimestamp &&
+        o.to.arrivalTimestamp     === vt.to.arrivalTimestamp
+      );
+      if (!dup) synthetic.push(synthesize(fv, vt));
+    }
+  }
+  return {
+    conns: [...official, ...synthetic]
+      .sort((a, b) => (a.from.departureTimestamp||0) - (b.from.departureTimestamp||0)),
+    via: v2t,
+  };
+}
+
+async function load() {
+  const st  = document.getElementById('status');
+  st.innerHTML = '<span class="spin">&#x21BB;</span> Aktualisiere…';
+
+  const now  = new Date();
+  const pad  = n => String(n).padStart(2,'0');
+  const date = `${now.getFullYear()}-${pad(now.getMonth()+1)}-${pad(now.getDate())}`;
+  const time = `${pad(now.getHours())}:${pad(now.getMinutes())}`;
+
+  try {
+    const [fwdResult, revResult] = await Promise.all([
+      loadDirection(FROM, TO,   date, time),
+      loadDirection(TO,   FROM, date, time),
+    ]);
+    cachedFwd    = fwdResult.conns;
+    cachedViaFwd = fwdResult.via;
+    cachedRev    = revResult.conns;
+    cachedViaRev = revResult.via;
+    render();
+    st.textContent = `Zuletzt aktualisiert: ${now.toLocaleTimeString('de-CH')} · automatische Aktualisierung alle 60 s`;
+  } catch (err) {
+    if (cachedFwd || cachedRev) {
+      render();
+      st.innerHTML = `<span style="color:#f87171">Aktualisierung fehlgeschlagen: ${esc(err.message)}</span>`;
+    } else {
+      document.getElementById('conn-fwd').innerHTML =
+        `<div class="msg err">Fehler: ${esc(err.message)}</div>`;
+      st.textContent = '';
+    }
+  }
+}
+
+function render() {
+  if (cachedFwd) document.getElementById('conn-fwd').innerHTML = renderCards(cachedFwd, cachedViaFwd);
+  if (cachedRev) document.getElementById('conn-rev').innerHTML = renderCards(cachedRev, cachedViaRev);
+}
+
+// ── clock ─────────────────────────────────────────────
+function tickClock() {
+  const n = new Date();
+  document.getElementById('clock').textContent =
+    n.toLocaleTimeString('de-CH', { hour:'2-digit', minute:'2-digit' });
+  document.getElementById('dateline').textContent =
+    n.toLocaleDateString('de-CH', { weekday:'long', day:'numeric', month:'long', year:'numeric' });
+}
+
+// ── init ──────────────────────────────────────────────
+tickClock();
+setInterval(tickClock, 1_000);
+
+load();
+setInterval(load,   60_000);   // full API refresh every 60 s
+setInterval(render, 30_000);   // re-render countdown badges every 30 s
+</script>
+</body>
+</html>
