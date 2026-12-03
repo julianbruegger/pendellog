@@ -15,6 +15,6 @@ VOLUME /data
 EXPOSE 8080
 
 HEALTHCHECK --interval=60s --timeout=5s --start-period=20s \
-  CMD wget -qO- http://127.0.0.1:8080/api/meta > /dev/null || exit 1
+  CMD wget -qO- http://127.0.0.1:8080/api/health > /dev/null || exit 1
 
 CMD ["node", "--disable-warning=ExperimentalWarning", "src/server.js"]

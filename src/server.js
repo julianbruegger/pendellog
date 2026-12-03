@@ -165,6 +165,8 @@ const server = http.createServer(async (req, res) => {
       if (req.method !== 'GET' && req.method !== 'HEAD') return send(res, 405, { error: 'Method not allowed' });
       return serveStatic(res, url.pathname);
     }
+    // Liveness for Docker's health check: open even in PRIVATE mode, reveals nothing.
+    if (url.pathname === '/api/health') return send(res, 200, { ok: true });
     for (const [method, re, handler, needsToken] of routes) {
       const m = re.exec(url.pathname);
       if (!m || method !== req.method) continue;
