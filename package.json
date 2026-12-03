@@ -1,0 +1,17 @@
+{
+  "name": "commuter",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Logs commute travel times (car with live traffic, public transport) together with weather, weekday and holidays, and shows statistics in a small dashboard.",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "start": "node --env-file-if-exists=.env --disable-warning=ExperimentalWarning src/server.js",
+    "check": "node --env-file-if-exists=.env --disable-warning=ExperimentalWarning src/cli.js check",
+    "sample": "node --env-file-if-exists=.env --disable-warning=ExperimentalWarning src/cli.js sample",
+    "demo": "node --disable-warning=ExperimentalWarning scripts/demo.js",
+    "test": "node --disable-warning=ExperimentalWarning --test"
+  }
+}

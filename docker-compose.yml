@@ -1,0 +1,32 @@
+# Pendellog + Cloudflare Tunnel. Works as a Portainer stack straight from the Git repository:
+# set TOMTOM_API_KEY, ADMIN_TOKEN, CONFIG_JSON and TUNNEL_TOKEN as stack environment variables.
+# With plain Docker: put the same variables into .env next to this file, then `docker compose up -d --build`.
+services:
+  pendellog:
+    build: .
+    image: pendellog:latest
+    container_name: pendellog
+    restart: unless-stopped
+    environment:
+      TOMTOM_API_KEY: ${TOMTOM_API_KEY:?set TOMTOM_API_KEY}
+      ADMIN_TOKEN: ${ADMIN_TOKEN:-}
+      CONFIG_JSON: ${CONFIG_JSON:-}
+      TZ: Europe/Zurich
+    volumes:
+      - pendellog-data:/data
+    # Uncomment for direct access on the LAN (e.g. for the Home Assistant webhook):
+    # ports:
+    #   - "8080:8080"
+
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    container_name: pendellog-tunnel
+    restart: unless-stopped
+    command: tunnel --no-autoupdate run
+    environment:
+      TUNNEL_TOKEN: ${TUNNEL_TOKEN:?set TUNNEL_TOKEN}
+    depends_on:
+      - pendellog
+
+volumes:
+  pendellog-data:

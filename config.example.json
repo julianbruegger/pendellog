@@ -1,0 +1,62 @@
+{
+  "timezone": "Europe/Zurich",
+  "home": {
+    "name": "Home",
+    "address": "Bahnhofstrasse 1, 6210 Sursee"
+  },
+  "work": {
+    "name": "Office",
+    "lat": 47.050168,
+    "lon": 8.310229
+  },
+  "schedule": {
+    "days": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "windows": [
+      {
+        "direction": "to_work",
+        "from": "06:00",
+        "to": "09:30",
+        "everyMinutes": 10
+      },
+      {
+        "direction": "to_home",
+        "from": "15:30",
+        "to": "19:30",
+        "everyMinutes": 10
+      }
+    ]
+  },
+  "car": {
+    "enabled": true,
+    "provider": "tomtom",
+    "tomtomKey": "",
+    "alternatives": 2,
+    "workParking": null,
+    "parkingMinutes": 0,
+    "sameRouteThreshold": 0.85,
+    "pinned": []
+  },
+  "transit": {
+    "enabled": true,
+    "homeStop": "Sursee",
+    "workStop": "Luzern",
+    "walkHomeMinutes": 5,
+    "walkWorkMinutes": 2,
+    "connections": 4
+  },
+  "weather": {
+    "enabled": true
+  },
+  "holidays": {
+    "enabled": true,
+    "subdivision": "CH-LU"
+  },
+  "port": 8080,
+  "dataDir": "data"
+}

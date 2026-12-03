@@ -1,0 +1,1667 @@
+{
+ "connections": [
+  {
+   "from": {
+    "station": {
+     "id": "9000001",
+     "name": "Hometown",
+     "score": null,
+     "coordinate": {
+      "type": "WGS84",
+      "x": null,
+      "y": null
+     },
+     "distance": null
+    },
+    "arrival": null,
+    "arrivalTimestamp": null,
+    "departure": "2026-12-03T20:52:00+0100",
+    "departureTimestamp": 1796327520,
+    "delay": 1,
+    "platform": "3",
+    "prognosis": {
+     "platform": null,
+     "arrival": null,
+     "departure": "2026-12-03T20:53:00+0100",
+     "capacity1st": null,
+     "capacity2nd": null
+    },
+    "realtimeAvailability": null,
+    "location": {
+     "id": "9000001",
+     "name": "Hometown",
+     "score": null,
+     "coordinate": {
+      "type": "WGS84",
+      "x": null,
+      "y": null
+     },
+     "distance": null
+    }
+   },
+   "to": {
+    "station": {
+     "id": "9000002",
+     "name": "Office Park",
+     "score": null,
+     "coordinate": {
+      "type": "WGS84",
+      "x": null,
+      "y": null
+     },
+     "distance": null
+    },
+    "arrival": "2026-12-03T21:26:00+0100",
+    "arrivalTimestamp": 1796329560,
+    "departure": null,
+    "departureTimestamp": null,
+    "delay": null,
+    "platform": "",
+    "prognosis": {
+     "platform": null,
+     "arrival": null,
+     "departure": null,
+     "capacity1st": null,
+     "capacity2nd": null
+    },
+    "realtimeAvailability": null,
+    "location": {
+     "id": "9000002",
+     "name": "Office Park",
+     "score": null,
+     "coordinate": {
+      "type": "WGS84",
+      "x": null,
+      "y": null
+     },
+     "distance": null
+    }
+   },
+   "duration": "00d00:33:00",
+   "transfers": 1,
+   "service": null,
+   "products": [
+    "RE7",
+    "S1"
+   ],
+   "capacity1st": 1,
+   "capacity2nd": 2,
+   "sections": [
+    {
+     "journey": {
+      "name": "004485",
+      "category": "RE",
+      "subcategory": null,
+      "categoryCode": 3,
+      "number": "7",
+      "operator": "BLS-bls",
+      "to": "Central",
+      "capacity1st": 1,
+      "capacity2nd": 1,
+      "trip": {
+       "id": ".ojp-91-7-L.1.TA.685.j26",
+       "date": "2026-12-03"
+      }
+     },
+     "walk": null,
+     "departure": {
+      "station": {
+       "id": "9000001",
+       "name": "Hometown",
+       "score": null,
+       "coordinate": {
+        "type": "WGS84",
+        "x": null,
+        "y": null
+       },
+       "distance": null
+      },
+      "arrival": null,
+      "arrivalTimestamp": null,
+      "departure": "2026-12-03T20:52:00+0100",
+      "departureTimestamp": 1796327520,
+      "delay": 1,
+      "platform": "3",
+      "prognosis": {
+       "platform": null,
+       "arrival": null,
+       "departure": "2026-12-03T20:53:00+0100",
+       "capacity1st": 1,
+       "capacity2nd": 1
+      },
+      "realtimeAvailability": null,
+      "location": {
+       "id": "9000001",
+       "name": "Hometown",
+       "score": null,
+       "coordinate": {
+        "type": "WGS84",
+        "x": null,
+        "y": null
+       },
+       "distance": null
+      }
+     },
+     "arrival": {
+      "station": {
+       "id": "9000003",
+       "name": "Central",
+       "score": null,
+       "coordinate": {
+        "type": "WGS84",
+        "x": null,
+        "y": null
+       },
+       "distance": null
+      },
+      "arrival": "2026-12-03T21:03:00+0100",
+      "arrivalTimestamp": 1796328180,
+      "departure": null,
+      "departureTimestamp": null,
+      "delay": 0,
+      "platform": "6",
+      "prognosis": {
+       "platform": null,
+       "arrival": "2026-12-03T21:03:00+0100",
+       "departure": null,
+       "capacity1st": null,
+       "capacity2nd": null
+      },
+      "realtimeAvailability": null,
+      "location": {
+       "id": "9000003",
+       "name": "Central",
+       "score": null,
+       "coordinate": {
+        "type": "WGS84",
+        "x": null,
+        "y": null
+       },
+       "distance": null
+      }
+     }
+    },
+    {
+     "journey": {
+      "name": "021173",
+      "category": "S",
+      "subcategory": null,
+      "categoryCode": 5,
+      "number": "1",
+      "operator": "SBB",
+      "to": "Northtown",
+      "capacity1st": 1,
+      "capacity2nd": 2,
+      "trip": {
+       "id": ".ojp-91-1-A.1.TA.2378.j26",
+       "date": "2026-12-03"
+      }
+     },
+     "walk": null,
+     "departure": {
+      "station": {
+       "id": "9000003",
+       "name": "Central",
+       "score": null,
+       "coordinate": {
+        "type": "WGS84",
+        "x": null,
+        "y": null
+       },
+       "distance": null
+      },
+      "arrival": null,
+      "arrivalTimestamp": null,
+      "departure": "2026-12-03T21:14:00+0100",
+      "departureTimestamp": 1796328840,
+      "delay": 1,
+      "platform": "2",
+      "prognosis": {
+       "platform": null,
+       "arrival": null,
+       "departure": "2026-12-03T21:15:00+0100",
+       "capacity1st": 1,
+       "capacity2nd": 2
+      },
+      "realtimeAvailability": null,
+      "location": {
+       "id": "9000003",
+       "name": "Central",
+       "score": null,
+       "coordinate": {
+        "type": "WGS84",
+        "x": null,
+        "y": null
+       },
+       "distance": null
+      }
+     },
+     "arrival": {
+      "station": {
+       "id": "9000004",
+       "name": "Midtown",
+       "score": null,
+       "coordinate": {
+        "type": "WGS84",
+        "x": null,
+        "y": null
+       },
+       "distance": null
+      },
+      "arrival": "2026-12-03T21:19:00+0100",
+      "arrivalTimestamp": 1796329140,
+      "departure": null,
+      "departureTimestamp": null,
+      "delay": 0,
+      "platform": "1",
+      "prognosis": {
+       "platform": null,
+       "arrival": "2026-12-03T21:19:00+0100",
+       "departure": null,
+       "capacity1st": null,
+       "capacity2nd": null
+      },
+      "realtimeAvailability": null,
+      "location": {
+       "id": "9000004",
+       "name": "Midtown",
+       "score": null,
+       "coordinate": {
+        "type": "WGS84",
+        "x": null,
+        "y": null
+       },
+       "distance": null
+      }
+     }
+    },
+    {
+     "journey": null,
+     "walk": {
+      "duration": 420
+     },
+     "departure": {
+      "station": {
+       "id": "9000004",
+       "name": "Midtown",
+       "score": null,
+       "coordinate": {
+        "type": "WGS84",
+        "x": null,
+        "y": null
+       },
+       "distance": null
+      },
+      "arrival": null,
+      "arrivalTimestamp": null,
+      "departure": "2026-12-03T21:19:00+0100",
+      "departureTimestamp": 1796329140,
+      "delay": null,
+      "platform": "1",
+      "prognosis": {
+       "platform": null,
+       "arrival": null,
+       "departure": null,
+       "capacity1st": null,
+       "capacity2nd": null
+      },
+      "realtimeAvailability": null,
+      "location": {
+       "id": "9000004",
+       "name": "Midtown",
+       "score": null,
+       "coordinate": {
+        "type": "WGS84",
+        "x": null,
+        "y": null
+       },
+       "distance": null
+      }
+     },
+     "arrival": {
+      "station": {
+       "id": "9000002",
+       "name": "Office Park",
+       "score": null,
+       "coordinate": {
+        "type": "WGS84",
+        "x": null,
+        "y": null
+       },
+       "distance": null
+      },
+      "arrival": "2026-12-03T21:26:00+0100",
+      "arrivalTimestamp": 1796329560,
+      "departure": null,
+      "departureTimestamp": null,
+      "delay": null,
+      "platform": null,
+      "prognosis": {
+       "platform": null,
+       "arrival": null,
+       "departure": null,
+       "capacity1st": null,
+       "capacity2nd": null
+      },
+      "realtimeAvailability": null,
+      "location": {
+       "id": "9000002",
+       "name": "Office Park",
+       "score": null,
+       "coordinate": {
+        "type": "WGS84",
+        "x": null,
+        "y": null
+       },
+       "distance": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "from": {
+    "station": {
+     "id": "9000001",
+     "name": "Hometown",
+     "score": null,
+     "coordinate": {
+      "type": "WGS84",
+      "x": null,
+      "y": null
+     },
+     "distance": null
+    },
+    "arrival": null,
+    "arrivalTimestamp": null,
+    "departure": "2026-12-03T21:31:00+0100",
+    "departureTimestamp": 1796329860,
+    "delay": 0,
+    "platform": "3",
+    "prognosis": {
+     "platform": null,
+     "arrival": null,
+     "departure": "2026-12-03T21:31:00+0100",
+     "capacity1st": null,
+     "capacity2nd": null
+    },
+    "realtimeAvailability": null,
+    "location": {
+     "id": "9000001",
+     "name": "Hometown",
+     "score": null,
+     "coordinate": {
+      "type": "WGS84",
+      "x": null,
+      "y": null
+     },
+     "distance": null
+    }
+   },
+   "to": {
+    "station": {
+     "id": "9000002",
+     "name": "Office Park",
+     "score": null,
+     "coordinate": {
+      "type": "WGS84",
+      "x": null,
+      "y": null
+     },
+     "distance": null
+    },
+    "arrival": "2026-12-03T22:06:00+0100",
+    "arrivalTimestamp": 1796331960,
+    "departure": null,
+    "departureTimestamp": null,
+    "delay": null,
+    "platform": "",
+    "prognosis": {
+     "platform": null,
+     "arrival": null,
+     "departure": null,
+     "capacity1st": null,
+     "capacity2nd": null
+    },
+    "realtimeAvailability": null,
+    "location": {
+     "id": "9000002",
+     "name": "Office Park",
+     "score": null,
+     "coordinate": {
+      "type": "WGS84",
+      "x": null,
+      "y": null
+     },
+     "distance": null
+    }
+   },
+   "duration": "00d00:35:00",
+   "transfers": 1,
+   "service": null,
+   "products": [
+    "S6",
+    "40"
+   ],
+   "capacity1st": 1,
+   "capacity2nd": 1,
+   "sections": [
+    {
+     "journey": {
+      "name": "021677",
+      "category": "S",
+      "subcategory": null,
+      "categoryCode": 5,
+      "number": "6",
+      "operator": "BLS-bls",
+      "to": "Central",
+      "capacity1st": 1,
+      "capacity2nd": 1,
+      "trip": {
+       "id": ".ojp-91-6-B.1.TA.775.j26",
+       "date": "2026-12-03"
+      }
+     },
+     "walk": null,
+     "departure": {
+      "station": {
+       "id": "9000001",
+       "name": "Hometown",
+       "score": null,
+       "coordinate": {
+        "type": "WGS84",
+        "x": null,
+        "y": null
+       },
+       "distance": null
+      },
+      "arrival": null,
+      "arrivalTimestamp": null,
+      "departure": "2026-12-03T21:31:00+0100",
+      "departureTimestamp": 1796329860,
+      "delay": 0,
+      "platform": "3",
+      "prognosis": {
+       "platform": null,
+       "arrival": null,
+       "departure": "2026-12-03T21:31:00+0100",
+       "capacity1st": 1,
+       "capacity2nd": 1
+      },
+      "realtimeAvailability": null,
+      "location": {
+       "id": "9000001",
+       "name": "Hometown",
+       "score": null,
+       "coordinate": {
+        "type": "WGS84",
+        "x": null,
+        "y": null
+       },
+       "distance": null
+      }
+     },
+     "arrival": {
+      "station": {
+       "id": "9000005",
+       "name": "Central Westend",
+       "score": null,
+       "coordinate": {
+        "type": "WGS84",
+        "x": null,
+        "y": null
+       },
+       "distance": null
+      },
+      "arrival": "2026-12-03T21:35:00+0100",
+      "arrivalTimestamp": 1796330100,
+      "departure": null,
+      "departureTimestamp": null,
+      "delay": 0,
+      "platform": "1",
+      "prognosis": {
+       "platform": null,
+       "arrival": "2026-12-03T21:35:00+0100",
+       "departure": null,
+       "capacity1st": null,
+       "capacity2nd": null
+      },
+      "realtimeAvailability": null,
+      "location": {
+       "id": "9000005",
+       "name": "Central Westend",
+       "score": null,
+       "coordinate": {
+        "type": "WGS84",
+        "x": null,
+        "y": null
+       },
+       "distance": null
+      }
+     }
+    },
+    {
+     "journey": null,
+     "walk": {
+      "duration": 120
+     },
+     "departure": {
+      "station": {
+       "id": "9000005",
+       "name": "Central Westend",
+       "score": null,
+       "coordinate": {
+        "type": "WGS84",
+        "x": null,
+        "y": null
+       },
+       "distance": null
+      },
+      "arrival": null,
+      "arrivalTimestamp": null,
+      "departure": "2026-12-03T21:35:00+0100",
+      "departureTimestamp": 1796330100,
+      "delay": null,
+      "platform": "1",
+      "prognosis": {
+       "platform": null,
+       "arrival": null,
+       "departure": null,
+       "capacity1st": null,
+       "capacity2nd": null
+      },
+      "realtimeAvailability": null,
+      "location": {
+       "id": "9000005",
+       "name": "Central Westend",
+       "score": null,
+       "coordinate": {
+        "type": "WGS84",
+        "x": null,
+        "y": null
+       },
+       "distance": null
+      }
+     },
+     "arrival": {
+      "station": {
+       "id": "9000006",
+       "name": "Westend, Bahnhof",
+       "score": null,
+       "coordinate": {
+        "type": "WGS84",
+        "x": null,
+        "y": null
+       },
+       "distance": null
+      },
+      "arrival": "2026-12-03T21:37:00+0100",
+      "arrivalTimestamp": 1796330220,
+      "departure": null,
+      "departureTimestamp": null,
+      "delay": null,
+      "platform": null,
+      "prognosis": {
+       "platform": null,
+       "arrival": null,
+       "departure": null,
+       "capacity1st": null,
+       "capacity2nd": null
+      },
+      "realtimeAvailability": null,
+      "location": {
+       "id": "9000006",
+       "name": "Westend, Bahnhof",
+       "score": null,
+       "coordinate": {
+        "type": "WGS84",
+        "x": null,
+        "y": null
+       },
+       "distance": null
+      }
+     }
+    },
+    {
+     "journey": {
+      "name": "040130",
+      "category": "B",
+      "subcategory": null,
+      "categoryCode": 6,
+      "number": "40",
+      "operator": "AAGR",
+      "to": "Emmen, Flugzeugwerke",
+      "capacity1st": null,
+      "capacity2nd": null,
+      "trip": {
+       "id": ".ojp-92-40-A.1.TA.59.j26",
+       "date": "2026-12-03"
+      }
+     },
+     "walk": null,
+     "departure": {
+      "station": {
+       "id": "9000006",
+       "name": "Westend, Bahnhof",
+       "score": null,
+       "coordinate": {
+        "type": "WGS84",
+        "x": null,
+        "y": null
+       },
+       "distance": null
+      },
+      "arrival": null,
+      "arrivalTimestamp": null,
+      "departure": "2026-12-03T21:46:00+0100",
+      "departureTimestamp": 1796330760,
+      "delay": null,
+      "platform": null,
+      "prognosis": {
+       "platform": null,
+       "arrival": null,
+       "departure": null,
+       "capacity1st": null,
+       "capacity2nd": null
+      },
+      "realtimeAvailability": null,
+      "location": {
+       "id": "9000006",
+       "name": "Westend, Bahnhof",
+       "score": null,
+       "coordinate": {
+        "type": "WGS84",
+        "x": null,
+        "y": null
+       },
+       "distance": null
+      }
+     },
+     "arrival": {
+      "station": {
+       "id": "9000007",
+       "name": "Midtown Süd",
+       "score": null,
+       "coordinate": {
+        "type": "WGS84",
+        "x": null,
+        "y": null
+       },
+       "distance": null
+      },
+      "arrival": "2026-12-03T21:58:00+0100",
+      "arrivalTimestamp": 1796331480,
+      "departure": null,
+      "departureTimestamp": null,
+      "delay": null,
+      "platform": "B",
+      "prognosis": {
+       "platform": null,
+       "arrival": null,
+       "departure": null,
+       "capacity1st": null,
+       "capacity2nd": null
+      },
+      "realtimeAvailability": null,
+      "location": {
+       "id": "9000007",
+       "name": "Midtown Süd",
+       "score": null,
+       "coordinate": {
+        "type": "WGS84",
+        "x": null,
+        "y": null
+       },
+       "distance": null
+      }
+     }
+    },
+    {
+     "journey": null,
+     "walk": {
+      "duration": 480
+     },
+     "departure": {
+      "station": {
+       "id": "9000007",
+       "name": "Midtown Süd",
+       "score": null,
+       "coordinate": {
+        "type": "WGS84",
+        "x": null,
+        "y": null
+       },
+       "distance": null
+      },
+      "arrival": null,
+      "arrivalTimestamp": null,
+      "departure": "2026-12-03T21:58:00+0100",
+      "departureTimestamp": 1796331480,
+      "delay": null,
+      "platform": "B",
+      "prognosis": {
+       "platform": null,
+       "arrival": null,
+       "departure": null,
+       "capacity1st": null,
+       "capacity2nd": null
+      },
+      "realtimeAvailability": null,
+      "location": {
+       "id": "9000007",
+       "name": "Midtown Süd",
+       "score": null,
+       "coordinate": {
+        "type": "WGS84",
+        "x": null,
+        "y": null
+       },
+       "distance": null
+      }
+     },
+     "arrival": {
+      "station": {
+       "id": "9000002",
+       "name": "Office Park",
+       "score": null,
+       "coordinate": {
+        "type": "WGS84",
+        "x": null,
+        "y": null
+       },
+       "distance": null
+      },
+      "arrival": "2026-12-03T22:06:00+0100",
+      "arrivalTimestamp": 1796331960,
+      "departure": null,
+      "departureTimestamp": null,
+      "delay": null,
+      "platform": null,
+      "prognosis": {
+       "platform": null,
+       "arrival": null,
+       "departure": null,
+       "capacity1st": null,
+       "capacity2nd": null
+      },
+      "realtimeAvailability": null,
+      "location": {
+       "id": "9000002",
+       "name": "Office Park",
+       "score": null,
+       "coordinate": {
+        "type": "WGS84",
+        "x": null,
+        "y": null
+       },
+       "distance": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "from": {
+    "station": {
+     "id": "9000001",
+     "name": "Hometown",
+     "score": null,
+     "coordinate": {
+      "type": "WGS84",
+      "x": null,
+      "y": null
+     },
+     "distance": null
+    },
+    "arrival": null,
+    "arrivalTimestamp": null,
+    "departure": "2026-12-03T21:31:00+0100",
+    "departureTimestamp": 1796329860,
+    "delay": 0,
+    "platform": "3",
+    "prognosis": {
+     "platform": null,
+     "arrival": null,
+     "departure": "2026-12-03T21:31:00+0100",
+     "capacity1st": null,
+     "capacity2nd": null
+    },
+    "realtimeAvailability": null,
+    "location": {
+     "id": "9000001",
+     "name": "Hometown",
+     "score": null,
+     "coordinate": {
+      "type": "WGS84",
+      "x": null,
+      "y": null
+     },
+     "distance": null
+    }
+   },
+   "to": {
+    "station": {
+     "id": "9000002",
+     "name": "Office Park",
+     "score": null,
+     "coordinate": {
+      "type": "WGS84",
+      "x": null,
+      "y": null
+     },
+     "distance": null
+    },
+    "arrival": "2026-12-03T22:05:00+0100",
+    "arrivalTimestamp": 1796331900,
+    "departure": null,
+    "departureTimestamp": null,
+    "delay": null,
+    "platform": "",
+    "prognosis": {
+     "platform": null,
+     "arrival": null,
+     "departure": null,
+     "capacity1st": null,
+     "capacity2nd": null
+    },
+    "realtimeAvailability": null,
+    "location": {
+     "id": "9000002",
+     "name": "Office Park",
+     "score": null,
+     "coordinate": {
+      "type": "WGS84",
+      "x": null,
+      "y": null
+     },
+     "distance": null
+    }
+   },
+   "duration": "00d00:34:00",
+   "transfers": 2,
+   "service": null,
+   "products": [
+    "S6",
+    "40",
+    "46"
+   ],
+   "capacity1st": 1,
+   "capacity2nd": 1,
+   "sections": [
+    {
+     "journey": {
+      "name": "021677",
+      "category": "S",
+      "subcategory": null,
+      "categoryCode": 5,
+      "number": "6",
+      "operator": "BLS-bls",
+      "to": "Central",
+      "capacity1st": 1,
+      "capacity2nd": 1,
+      "trip": {
+       "id": ".ojp-91-6-B.1.TA.775.j26",
+       "date": "2026-12-03"
+      }
+     },
+     "walk": null,
+     "departure": {
+      "station": {
+       "id": "9000001",
+       "name": "Hometown",
+       "score": null,
+       "coordinate": {
+        "type": "WGS84",
+        "x": null,
+        "y": null
+       },
+       "distance": null
+      },
+      "arrival": null,
+      "arrivalTimestamp": null,
+      "departure": "2026-12-03T21:31:00+0100",
+      "departureTimestamp": 1796329860,
+      "delay": 0,
+      "platform": "3",
+      "prognosis": {
+       "platform": null,
+       "arrival": null,
+       "departure": "2026-12-03T21:31:00+0100",
+       "capacity1st": 1,
+       "capacity2nd": 1
+      },
+      "realtimeAvailability": null,
+      "location": {
+       "id": "9000001",
+       "name": "Hometown",
+       "score": null,
+       "coordinate": {
+        "type": "WGS84",
+        "x": null,
+        "y": null
+       },
+       "distance": null
+      }
+     },
+     "arrival": {
+      "station": {
+       "id": "9000005",
+       "name": "Central Westend",
+       "score": null,
+       "coordinate": {
+        "type": "WGS84",
+        "x": null,
+        "y": null
+       },
+       "distance": null
+      },
+      "arrival": "2026-12-03T21:35:00+0100",
+      "arrivalTimestamp": 1796330100,
+      "departure": null,
+      "departureTimestamp": null,
+      "delay": 0,
+      "platform": "1",
+      "prognosis": {
+       "platform": null,
+       "arrival": "2026-12-03T21:35:00+0100",
+       "departure": null,
+       "capacity1st": null,
+       "capacity2nd": null
+      },
+      "realtimeAvailability": null,
+      "location": {
+       "id": "9000005",
+       "name": "Central Westend",
+       "score": null,
+       "coordinate": {
+        "type": "WGS84",
+        "x": null,
+        "y": null
+       },
+       "distance": null
+      }
+     }
+    },
+    {
+     "journey": null,
+     "walk": {
+      "duration": 120
+     },
+     "departure": {
+      "station": {
+       "id": "9000005",
+       "name": "Central Westend",
+       "score": null,
+       "coordinate": {
+        "type": "WGS84",
+        "x": null,
+        "y": null
+       },
+       "distance": null
+      },
+      "arrival": null,
+      "arrivalTimestamp": null,
+      "departure": "2026-12-03T21:35:00+0100",
+      "departureTimestamp": 1796330100,
+      "delay": null,
+      "platform": "1",
+      "prognosis": {
+       "platform": null,
+       "arrival": null,
+       "departure": null,
+       "capacity1st": null,
+       "capacity2nd": null
+      },
+      "realtimeAvailability": null,
+      "location": {
+       "id": "9000005",
+       "name": "Central Westend",
+       "score": null,
+       "coordinate": {
+        "type": "WGS84",
+        "x": null,
+        "y": null
+       },
+       "distance": null
+      }
+     },
+     "arrival": {
+      "station": {
+       "id": "9000006",
+       "name": "Westend, Bahnhof",
+       "score": null,
+       "coordinate": {
+        "type": "WGS84",
+        "x": null,
+        "y": null
+       },
+       "distance": null
+      },
+      "arrival": "2026-12-03T21:37:00+0100",
+      "arrivalTimestamp": 1796330220,
+      "departure": null,
+      "departureTimestamp": null,
+      "delay": null,
+      "platform": null,
+      "prognosis": {
+       "platform": null,
+       "arrival": null,
+       "departure": null,
+       "capacity1st": null,
+       "capacity2nd": null
+      },
+      "realtimeAvailability": null,
+      "location": {
+       "id": "9000006",
+       "name": "Westend, Bahnhof",
+       "score": null,
+       "coordinate": {
+        "type": "WGS84",
+        "x": null,
+        "y": null
+       },
+       "distance": null
+      }
+     }
+    },
+    {
+     "journey": {
+      "name": "040130",
+      "category": "B",
+      "subcategory": null,
+      "categoryCode": 6,
+      "number": "40",
+      "operator": "AAGR",
+      "to": "Emmen, Flugzeugwerke",
+      "capacity1st": null,
+      "capacity2nd": null,
+      "trip": {
+       "id": ".ojp-92-40-A.1.TA.59.j26",
+       "date": "2026-12-03"
+      }
+     },
+     "walk": null,
+     "departure": {
+      "station": {
+       "id": "9000006",
+       "name": "Westend, Bahnhof",
+       "score": null,
+       "coordinate": {
+        "type": "WGS84",
+        "x": null,
+        "y": null
+       },
+       "distance": null
+      },
+      "arrival": null,
+      "arrivalTimestamp": null,
+      "departure": "2026-12-03T21:46:00+0100",
+      "departureTimestamp": 1796330760,
+      "delay": null,
+      "platform": null,
+      "prognosis": {
+       "platform": null,
+       "arrival": null,
+       "departure": null,
+       "capacity1st": null,
+       "capacity2nd": null
+      },
+      "realtimeAvailability": null,
+      "location": {
+       "id": "9000006",
+       "name": "Westend, Bahnhof",
+       "score": null,
+       "coordinate": {
+        "type": "WGS84",
+        "x": null,
+        "y": null
+       },
+       "distance": null
+      }
+     },
+     "arrival": {
+      "station": {
+       "id": "9000007",
+       "name": "Midtown Süd",
+       "score": null,
+       "coordinate": {
+        "type": "WGS84",
+        "x": null,
+        "y": null
+       },
+       "distance": null
+      },
+      "arrival": "2026-12-03T21:58:00+0100",
+      "arrivalTimestamp": 1796331480,
+      "departure": null,
+      "departureTimestamp": null,
+      "delay": null,
+      "platform": "B",
+      "prognosis": {
+       "platform": null,
+       "arrival": null,
+       "departure": null,
+       "capacity1st": null,
+       "capacity2nd": null
+      },
+      "realtimeAvailability": null,
+      "location": {
+       "id": "9000007",
+       "name": "Midtown Süd",
+       "score": null,
+       "coordinate": {
+        "type": "WGS84",
+        "x": null,
+        "y": null
+       },
+       "distance": null
+      }
+     }
+    },
+    {
+     "journey": {
+      "name": "046200",
+      "category": "B",
+      "subcategory": null,
+      "categoryCode": 6,
+      "number": "46",
+      "operator": "AAGR",
+      "to": "Rothenburg Station, Bhf. Ost",
+      "capacity1st": null,
+      "capacity2nd": null,
+      "trip": {
+       "id": ".ojp-92-46-A.1.TA.70.j26",
+       "date": "2026-12-03"
+      }
+     },
+     "walk": null,
+     "departure": {
+      "station": {
+       "id": "9000007",
+       "name": "Midtown Süd",
+       "score": null,
+       "coordinate": {
+        "type": "WGS84",
+        "x": null,
+        "y": null
+       },
+       "distance": null
+      },
+      "arrival": null,
+      "arrivalTimestamp": null,
+      "departure": "2026-12-03T22:03:00+0100",
+      "departureTimestamp": 1796331780,
+      "delay": null,
+      "platform": "C",
+      "prognosis": {
+       "platform": null,
+       "arrival": null,
+       "departure": null,
+       "capacity1st": null,
+       "capacity2nd": null
+      },
+      "realtimeAvailability": null,
+      "location": {
+       "id": "9000007",
+       "name": "Midtown Süd",
+       "score": null,
+       "coordinate": {
+        "type": "WGS84",
+        "x": null,
+        "y": null
+       },
+       "distance": null
+      }
+     },
+     "arrival": {
+      "station": {
+       "id": "9000002",
+       "name": "Office Park",
+       "score": null,
+       "coordinate": {
+        "type": "WGS84",
+        "x": null,
+        "y": null
+       },
+       "distance": null
+      },
+      "arrival": "2026-12-03T22:05:00+0100",
+      "arrivalTimestamp": 1796331900,
+      "departure": null,
+      "departureTimestamp": null,
+      "delay": null,
+      "platform": null,
+      "prognosis": {
+       "platform": null,
+       "arrival": null,
+       "departure": null,
+       "capacity1st": null,
+       "capacity2nd": null
+      },
+      "realtimeAvailability": null,
+      "location": {
+       "id": "9000002",
+       "name": "Office Park",
+       "score": null,
+       "coordinate": {
+        "type": "WGS84",
+        "x": null,
+        "y": null
+       },
+       "distance": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "from": {
+    "station": {
+     "id": "9000001",
+     "name": "Hometown",
+     "score": null,
+     "coordinate": {
+      "type": "WGS84",
+      "x": null,
+      "y": null
+     },
+     "distance": null
+    },
+    "arrival": null,
+    "arrivalTimestamp": null,
+    "departure": "2026-12-03T21:52:00+0100",
+    "departureTimestamp": 1796331120,
+    "delay": 1,
+    "platform": "3",
+    "prognosis": {
+     "platform": null,
+     "arrival": null,
+     "departure": "2026-12-03T21:53:00+0100",
+     "capacity1st": null,
+     "capacity2nd": null
+    },
+    "realtimeAvailability": null,
+    "location": {
+     "id": "9000001",
+     "name": "Hometown",
+     "score": null,
+     "coordinate": {
+      "type": "WGS84",
+      "x": null,
+      "y": null
+     },
+     "distance": null
+    }
+   },
+   "to": {
+    "station": {
+     "id": "9000002",
+     "name": "Office Park",
+     "score": null,
+     "coordinate": {
+      "type": "WGS84",
+      "x": null,
+      "y": null
+     },
+     "distance": null
+    },
+    "arrival": "2026-12-03T22:26:00+0100",
+    "arrivalTimestamp": 1796333160,
+    "departure": null,
+    "departureTimestamp": null,
+    "delay": null,
+    "platform": "",
+    "prognosis": {
+     "platform": null,
+     "arrival": null,
+     "departure": null,
+     "capacity1st": null,
+     "capacity2nd": null
+    },
+    "realtimeAvailability": null,
+    "location": {
+     "id": "9000002",
+     "name": "Office Park",
+     "score": null,
+     "coordinate": {
+      "type": "WGS84",
+      "x": null,
+      "y": null
+     },
+     "distance": null
+    }
+   },
+   "duration": "00d00:33:00",
+   "transfers": 1,
+   "service": null,
+   "products": [
+    "RE7",
+    "S1"
+   ],
+   "capacity1st": 1,
+   "capacity2nd": 1,
+   "sections": [
+    {
+     "journey": {
+      "name": "004487",
+      "category": "RE",
+      "subcategory": null,
+      "categoryCode": 3,
+      "number": "7",
+      "operator": "BLS-bls",
+      "to": "Central",
+      "capacity1st": 1,
+      "capacity2nd": 1,
+      "trip": {
+       "id": ".ojp-91-7-L.1.TA.683.j26",
+       "date": "2026-12-03"
+      }
+     },
+     "walk": null,
+     "departure": {
+      "station": {
+       "id": "9000001",
+       "name": "Hometown",
+       "score": null,
+       "coordinate": {
+        "type": "WGS84",
+        "x": null,
+        "y": null
+       },
+       "distance": null
+      },
+      "arrival": null,
+      "arrivalTimestamp": null,
+      "departure": "2026-12-03T21:52:00+0100",
+      "departureTimestamp": 1796331120,
+      "delay": 1,
+      "platform": "3",
+      "prognosis": {
+       "platform": null,
+       "arrival": null,
+       "departure": "2026-12-03T21:53:00+0100",
+       "capacity1st": 1,
+       "capacity2nd": 1
+      },
+      "realtimeAvailability": null,
+      "location": {
+       "id": "9000001",
+       "name": "Hometown",
+       "score": null,
+       "coordinate": {
+        "type": "WGS84",
+        "x": null,
+        "y": null
+       },
+       "distance": null
+      }
+     },
+     "arrival": {
+      "station": {
+       "id": "9000003",
+       "name": "Central",
+       "score": null,
+       "coordinate": {
+        "type": "WGS84",
+        "x": null,
+        "y": null
+       },
+       "distance": null
+      },
+      "arrival": "2026-12-03T22:03:00+0100",
+      "arrivalTimestamp": 1796331780,
+      "departure": null,
+      "departureTimestamp": null,
+      "delay": 0,
+      "platform": "6",
+      "prognosis": {
+       "platform": null,
+       "arrival": "2026-12-03T22:03:00+0100",
+       "departure": null,
+       "capacity1st": null,
+       "capacity2nd": null
+      },
+      "realtimeAvailability": null,
+      "location": {
+       "id": "9000003",
+       "name": "Central",
+       "score": null,
+       "coordinate": {
+        "type": "WGS84",
+        "x": null,
+        "y": null
+       },
+       "distance": null
+      }
+     }
+    },
+    {
+     "journey": {
+      "name": "021177",
+      "category": "S",
+      "subcategory": null,
+      "categoryCode": 5,
+      "number": "1",
+      "operator": "SBB",
+      "to": "Midtown",
+      "capacity1st": 1,
+      "capacity2nd": 1,
+      "trip": {
+       "id": ".ojp-91-1-A.1.TA.2066.j26",
+       "date": "2026-12-03"
+      }
+     },
+     "walk": null,
+     "departure": {
+      "station": {
+       "id": "9000003",
+       "name": "Central",
+       "score": null,
+       "coordinate": {
+        "type": "WGS84",
+        "x": null,
+        "y": null
+       },
+       "distance": null
+      },
+      "arrival": null,
+      "arrivalTimestamp": null,
+      "departure": "2026-12-03T22:14:00+0100",
+      "departureTimestamp": 1796332440,
+      "delay": 1,
+      "platform": "2",
+      "prognosis": {
+       "platform": null,
+       "arrival": null,
+       "departure": "2026-12-03T22:15:00+0100",
+       "capacity1st": 1,
+       "capacity2nd": 1
+      },
+      "realtimeAvailability": null,
+      "location": {
+       "id": "9000003",
+       "name": "Central",
+       "score": null,
+       "coordinate": {
+        "type": "WGS84",
+        "x": null,
+        "y": null
+       },
+       "distance": null
+      }
+     },
+     "arrival": {
+      "station": {
+       "id": "9000004",
+       "name": "Midtown",
+       "score": null,
+       "coordinate": {
+        "type": "WGS84",
+        "x": null,
+        "y": null
+       },
+       "distance": null
+      },
+      "arrival": "2026-12-03T22:19:00+0100",
+      "arrivalTimestamp": 1796332740,
+      "departure": null,
+      "departureTimestamp": null,
+      "delay": 0,
+      "platform": "1",
+      "prognosis": {
+       "platform": null,
+       "arrival": "2026-12-03T22:19:00+0100",
+       "departure": null,
+       "capacity1st": null,
+       "capacity2nd": null
+      },
+      "realtimeAvailability": null,
+      "location": {
+       "id": "9000004",
+       "name": "Midtown",
+       "score": null,
+       "coordinate": {
+        "type": "WGS84",
+        "x": null,
+        "y": null
+       },
+       "distance": null
+      }
+     }
+    },
+    {
+     "journey": null,
+     "walk": {
+      "duration": 420
+     },
+     "departure": {
+      "station": {
+       "id": "9000004",
+       "name": "Midtown",
+       "score": null,
+       "coordinate": {
+        "type": "WGS84",
+        "x": null,
+        "y": null
+       },
+       "distance": null
+      },
+      "arrival": null,
+      "arrivalTimestamp": null,
+      "departure": "2026-12-03T22:19:00+0100",
+      "departureTimestamp": 1796332740,
+      "delay": null,
+      "platform": "1",
+      "prognosis": {
+       "platform": null,
+       "arrival": null,
+       "departure": null,
+       "capacity1st": null,
+       "capacity2nd": null
+      },
+      "realtimeAvailability": null,
+      "location": {
+       "id": "9000004",
+       "name": "Midtown",
+       "score": null,
+       "coordinate": {
+        "type": "WGS84",
+        "x": null,
+        "y": null
+       },
+       "distance": null
+      }
+     },
+     "arrival": {
+      "station": {
+       "id": "9000002",
+       "name": "Office Park",
+       "score": null,
+       "coordinate": {
+        "type": "WGS84",
+        "x": null,
+        "y": null
+       },
+       "distance": null
+      },
+      "arrival": "2026-12-03T22:26:00+0100",
+      "arrivalTimestamp": 1796333160,
+      "departure": null,
+      "departureTimestamp": null,
+      "delay": null,
+      "platform": null,
+      "prognosis": {
+       "platform": null,
+       "arrival": null,
+       "departure": null,
+       "capacity1st": null,
+       "capacity2nd": null
+      },
+      "realtimeAvailability": null,
+      "location": {
+       "id": "9000002",
+       "name": "Office Park",
+       "score": null,
+       "coordinate": {
+        "type": "WGS84",
+        "x": null,
+        "y": null
+       },
+       "distance": null
+      }
+     }
+    }
+   ]
+  }
+ ],
+ "from": {
+  "id": "9000001",
+  "name": "Hometown",
+  "score": null,
+  "coordinate": {
+   "type": "WGS84",
+   "x": null,
+   "y": null
+  },
+  "distance": null
+ },
+ "to": {
+  "id": "9000002",
+  "name": "Office Park",
+  "score": null,
+  "coordinate": {
+   "type": "WGS84",
+   "x": null,
+   "y": null
+  },
+  "distance": null
+ },
+ "stations": {
+  "from": [
+   {
+    "id": "9000001",
+    "name": "Hometown",
+    "score": null,
+    "coordinate": {
+     "type": "WGS84",
+     "x": null,
+     "y": null
+    },
+    "distance": null
+   }
+  ],
+  "to": [
+   {
+    "id": "9000002",
+    "name": "Office Park",
+    "score": null,
+    "coordinate": {
+     "type": "WGS84",
+     "x": null,
+     "y": null
+    },
+    "distance": null
+   }
+  ]
+ }
+}

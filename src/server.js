@@ -1,0 +1,196 @@
+import http from 'node:http';
+import fs from 'node:fs';
+import path from 'node:path';
+import crypto from 'node:crypto';
+import { ROOT } from './config.js';
+import { createContext } from './context.js';
+import { getDb, kvGet } from './db.js';
+import { nextSlot } from './time.js';
+import { runSample, startScheduler } from './sampler.js';
+import { computeStats, exportCsv, nowView, parseQuery, recentRuns } from './stats.js';
+import { listVariants, setVariant, HttpError } from './variants.js';
+import { addTrip, deleteTrip, defaultDirection, hookTrip, listTrips, setTrip } from './trips.js';
+
+const ctx = await createContext();
+const { cfg } = ctx;
+const demo = cfg.demo || kvGet('demo') === true;
+if (!demo) startScheduler(ctx);
+
+const PUBLIC = path.join(ROOT, 'public');
+const TYPES = {
+  '.html': 'text/html; charset=utf-8',
+  '.js': 'text/javascript; charset=utf-8',
+  '.css': 'text/css; charset=utf-8',
+  '.svg': 'image/svg+xml',
+  '.png': 'image/png',
+  '.ico': 'image/x-icon',
+  '.webmanifest': 'application/manifest+json',
+};
+
+function send(res, status, body, type = 'application/json; charset=utf-8', headers = {}) {
+  const payload = typeof body === 'string' || Buffer.isBuffer(body) ? body : JSON.stringify(body);
+  res.writeHead(status, { 'Content-Type': type, 'Cache-Control': 'no-store', ...headers });
+  res.end(payload);
+}
+
+async function readJson(req) {
+  let size = 0;
+  const chunks = [];
+  for await (const c of req) {
+    size += c.length;
+    if (size > 64 * 1024) throw new HttpError(413, 'Body too large');
+    chunks.push(c);
+  }
+  if (!chunks.length) return {};
+  try {
+    return JSON.parse(Buffer.concat(chunks).toString('utf8'));
+  } catch {
+    throw new HttpError(400, 'Body must be JSON');
+  }
+}
+
+function authorized(req, url) {
+  if (!cfg.adminToken) return true;
+  const h = req.headers.authorization || '';
+  const given = h.startsWith('Bearer ') ? h.slice(7) : req.headers['x-admin-token'] || url.searchParams.get('token') || '';
+  const a = Buffer.from(String(given));
+  const b = Buffer.from(cfg.adminToken);
+  return a.length === b.length && crypto.timingSafeEqual(a, b);
+}
+
+function meta() {
+  const counts = getDb()
+    .prepare(
+      `SELECT (SELECT COUNT(*) FROM runs) AS runs, (SELECT COUNT(*) FROM observations) AS observations,
+              (SELECT COUNT(*) FROM trips) AS trips, (SELECT MIN(local_date) FROM runs) AS first`,
+    )
+    .get();
+  return {
+    places: ctx.places,
+    placesError: ctx.placesError,
+    timezone: cfg.timezone,
+    schedule: cfg.schedule,
+    car: {
+      enabled: cfg.car.enabled,
+      ready: !!cfg.car.tomtomKey,
+      provider: cfg.car.provider,
+      alternatives: cfg.car.alternatives,
+      parkingMinutes: cfg.car.parkingMinutes,
+    },
+    transit: cfg.transit.enabled ? { ...cfg.transit, enabled: true } : { enabled: false },
+    weather: cfg.weather.enabled,
+    holidays: cfg.holidays.enabled ? cfg.holidays.subdivision : null,
+    next: demo ? null : nextSlot(cfg.schedule, cfg.timezone),
+    counts,
+    demo,
+    writeProtected: !!cfg.adminToken,
+    hasConfigFile: !!cfg.configFile,
+    defaultDirection: defaultDirection(cfg),
+  };
+}
+
+const dir = (v) => (v === 'to_home' ? 'to_home' : 'to_work');
+
+// [method, pattern, handler(req, url, match), needsToken]
+const routes = [
+  ['GET', /^\/api\/meta$/, () => meta()],
+  ['GET', /^\/api\/now$/, (req, url) => nowView(dir(url.searchParams.get('direction')), cfg)],
+  ['GET', /^\/api\/stats$/, (req, url) => computeStats(parseQuery(url.searchParams), cfg)],
+  ['GET', /^\/api\/variants$/, (req, url) => listVariants(url.searchParams.get('direction') && dir(url.searchParams.get('direction')))],
+  ['GET', /^\/api\/runs$/, (req, url) => recentRuns(Math.min(200, Number(url.searchParams.get('limit')) || 40))],
+  ['GET', /^\/api\/trips$/, () => listTrips(cfg)],
+  [
+    'GET',
+    /^\/api\/export\.csv$/,
+    (req, url, m, res) => {
+      const excel = url.searchParams.get('excel') === '1';
+      const stamp = new Date().toISOString().slice(0, 10);
+      send(res, 200, exportCsv(excel ? ';' : ','), 'text/csv; charset=utf-8', {
+        'Content-Disposition': `attachment; filename="commute-${stamp}${excel ? '-excel' : ''}.csv"`,
+      });
+    },
+  ],
+  [
+    'POST',
+    /^\/api\/admin\/sample$/,
+    async (req) => {
+      if (!ctx.places) throw new HttpError(503, `Home/work location not resolved yet: ${ctx.placesError}`);
+      const body = await readJson(req);
+      const dirs = body.direction === 'both' ? ['to_work', 'to_home'] : [dir(body.direction)];
+      const out = [];
+      for (const d of dirs) out.push(await runSample(ctx, d, { trigger: 'manual' }));
+      return out;
+    },
+    true,
+  ],
+  ['POST', /^\/api\/admin\/variants\/(\d+)$/, async (req, url, m) => setVariant(Number(m[1]), await readJson(req)), true],
+  ['POST', /^\/api\/admin\/trips$/, async (req) => ({ id: addTrip(await readJson(req)) }), true],
+  ['POST', /^\/api\/admin\/trips\/(\d+)$/, async (req, url, m) => (setTrip(Number(m[1]), await readJson(req)), { ok: true }), true],
+  ['DELETE', /^\/api\/admin\/trips\/(\d+)$/, (req, url, m) => (deleteTrip(Number(m[1])), { ok: true }), true],
+  [
+    'POST',
+    /^\/api\/hook\/trip$/,
+    async (req, url) => {
+      const body = await readJson(req);
+      const p = (k) => body[k] ?? url.searchParams.get(k) ?? undefined;
+      return hookTrip(cfg, { action: p('action'), direction: p('direction'), mode: p('mode') });
+    },
+    true,
+  ],
+];
+
+function serveStatic(res, pathname) {
+  const rel = pathname === '/' ? 'index.html' : decodeURIComponent(pathname).replace(/^\/+/, '');
+  const file = path.resolve(PUBLIC, rel);
+  if (!file.startsWith(PUBLIC + path.sep) || !fs.existsSync(file) || !fs.statSync(file).isFile()) {
+    return send(res, 404, 'Not found', 'text/plain; charset=utf-8');
+  }
+  res.writeHead(200, { 'Content-Type': TYPES[path.extname(file)] || 'application/octet-stream', 'Cache-Control': 'no-cache' });
+  fs.createReadStream(file).pipe(res);
+}
+
+const server = http.createServer(async (req, res) => {
+  const url = new URL(req.url, 'http://localhost');
+  try {
+    if (!url.pathname.startsWith('/api/')) {
+      if (req.method !== 'GET' && req.method !== 'HEAD') return send(res, 405, { error: 'Method not allowed' });
+      return serveStatic(res, url.pathname);
+    }
+    for (const [method, re, handler, needsToken] of routes) {
+      const m = re.exec(url.pathname);
+      if (!m || method !== req.method) continue;
+      if (needsToken && !authorized(req, url)) throw new HttpError(401, 'Admin token required');
+      const out = await handler(req, url, m, res);
+      if (!res.headersSent) send(res, 200, out ?? { ok: true });
+      return;
+    }
+    throw new HttpError(404, 'Unknown API route');
+  } catch (e) {
+    const status = e.status || 500;
+    if (status >= 500) console.error(e);
+    if (!res.headersSent) send(res, status, { error: e.message });
+  }
+});
+
+server.listen(cfg.port, () => {
+  console.log(`[commuter] dashboard on http://localhost:${cfg.port}${demo ? '  (DEMO data, scheduler off)' : ''}`);
+  console.log(`[commuter] data: ${cfg.dataDir}`);
+  if (!cfg.configFile) console.log('[commuter] no config.json or CONFIG_JSON found, using config.example.json defaults');
+  if (cfg.car.enabled && !cfg.car.tomtomKey) console.log('[commuter] car routes disabled until TOMTOM_API_KEY is set');
+  if (!demo) {
+    const n = nextSlot(cfg.schedule, cfg.timezone);
+    if (n) console.log(`[commuter] next sample ${n.local.date} ${n.local.time} (${n.directions.join(', ')})`);
+  }
+});
+
+for (const sig of ['SIGINT', 'SIGTERM']) {
+  process.on(sig, () => {
+    server.close();
+    try {
+      getDb().close();
+    } catch {
+      /* already closed */
+    }
+    process.exit(0);
+  });
+}
